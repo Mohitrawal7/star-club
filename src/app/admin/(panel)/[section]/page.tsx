@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import AdminList from "@/components/admin/AdminList";
 import LinkButton from "@/components/LinkButton";
 import { requireAdmin } from "@/lib/admin/auth";
 import { sections } from "@/lib/admin/sections";
+import { formatDate } from "@/lib/dates";
+import { mediaUrl } from "@/lib/supabase/env";
 
 export default async function List({ params }: PageProps<"/admin/[section]">) {
   const { supabase } = await requireAdmin();
@@ -20,14 +22,17 @@ export default async function List({ params }: PageProps<"/admin/[section]">) {
         {key === "photos" && <LinkButton href="/admin/photos/bulk">Add several photos</LinkButton>}
       </div>
       {data.length ? (
-        <ul className="admin-list">
-          {data.map((row) => (
-            <li key={row.id}>
-              <Link href={`/admin/${key}/${row.id}`}>{String(row[section.titleField])}</Link>
-              <span className={row.status === "published" ? "status status-live" : "status"}>{row.status === "published" ? "Published" : "Draft"}</span>
-            </li>
-          ))}
-        </ul>
+        <AdminList label={section.label} rows={data.map((row) => {
+          const date: string | undefined = row.start_date ?? row.published_at;
+          return {
+            id: String(row.id),
+            href: `/admin/${key}/${row.id}`,
+            title: String(row[section.titleField]),
+            detail: date ? formatDate(date) : undefined,
+            thumb: key === "photos" && row.storage_path ? mediaUrl(row.storage_path) : undefined,
+            status: section.hasStatus ? (row.status === "published" ? "published" as const : "draft" as const) : undefined,
+          };
+        })} />
       ) : <p>Nothing added yet.</p>}
     </>
   );

@@ -11,7 +11,7 @@ export default function LinkButton({ href, ...props }: ButtonProps & { href: str
       {...props}
       href={href}
       onClick={(e) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (!href.startsWith("/") || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         router.push(href);
       }}

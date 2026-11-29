@@ -6,6 +6,8 @@ import "@fontsource/noto-sans-devanagari/600.css";
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 import "./globals.css";
+import PageTransition from "@/components/motion/PageTransition";
+import RevealController from "@/components/motion/RevealController";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import ThemeProvider from "@/components/ThemeProvider";
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const settings = await getSettings();
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <AntdRegistry>
           <ThemeProvider>
@@ -33,7 +35,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <HideOnAdmin><p className="sample-banner">Preview: items marked “Sample” are not real.</p></HideOnAdmin>
             )}
             <SiteHeader />
-            <main id="main">{children}</main>
+            <main id="main"><PageTransition>{children}</PageTransition></main>
+            <RevealController />
             <HideOnAdmin><SiteFooter settings={settings} /></HideOnAdmin>
           </ThemeProvider>
         </AntdRegistry>

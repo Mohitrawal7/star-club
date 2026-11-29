@@ -4,9 +4,10 @@ export const club = {
   name: "Star Club",
   nepaliName: "स्टार क्लब",
   location: "Gobaraiya, Kanchanpur, Nepal",
-  // To use a real photo: put it in /public (for example hero.jpg) and change these two lines.
+  // Fallback artwork, shown only when there is no event photo. To change the home page header photo,
+  // publish a photo for the newest event in the admin area and give it the lowest "Order" number.
   heroImage: "/hero-court.svg",
-  heroImageAlt: "", // describe the photo here; leave empty for the decorative illustration
+  heroImageAlt: "", // leave empty for a decorative illustration
   registration: "Not yet registered. Government registration is being prepared.",
 };
 
