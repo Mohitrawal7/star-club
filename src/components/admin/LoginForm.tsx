@@ -11,7 +11,7 @@ export default function LoginForm() {
       {state.error && <Alert type="error" showIcon title={state.error} />}
       <label>Email<Input name="email" type="email" autoComplete="username" required /></label>
       <label>Password<Input.Password name="password" autoComplete="current-password" required /></label>
-      <Button type="primary" htmlType="submit" loading={pending}>Sign in</Button>
+      <Button type="primary" htmlType="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</Button>
     </form>
   );
 }

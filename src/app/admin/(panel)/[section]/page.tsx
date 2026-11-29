@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import SectionHelp from "@/components/admin/SectionHelp";
 import AdminList from "@/components/admin/AdminList";
 import LinkButton from "@/components/LinkButton";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -19,7 +20,7 @@ export default async function List({ params }: PageProps<"/admin/[section]">) {
   if (error) throw new Error(error.message);
   return (
     <>
-      <h1>{section.label}</h1>
+      <SectionHelp section={section} />
       <div className="actions admin-toolbar">
         <LinkButton href={`/admin/${key}/new`} type="primary">Add {section.singular}</LinkButton>
         {key === "photos" && <LinkButton href="/admin/photos/bulk">Add several photos</LinkButton>}
@@ -37,7 +38,12 @@ export default async function List({ params }: PageProps<"/admin/[section]">) {
             status: section.hasStatus ? (row.status === "published" ? "published" as const : "draft" as const) : undefined,
           };
         })} />
-      ) : <p>Nothing added yet.</p>}
+      ) : (
+        <div className="admin-panel">
+          <p><strong>Nothing added yet.</strong> Press “Add {section.singular}” above to create the first one.</p>
+          {key === "photos" && <p>Until you publish a photo here, the website shows the photos that came with it.</p>}
+        </div>
+      )}
     </>
   );
 }

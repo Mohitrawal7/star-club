@@ -418,3 +418,40 @@ body:has(.lightbox[open]) { overflow:hidden; }
 .admin-list li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
 .status { font-size:.8rem; border:1px solid var(--line); border-radius:4px; padding:0 8px; white-space:nowrap; }
 .status-live { background:var(--soft); border-color:var(--gold); }
+
+/* Admin guidance */
+.admin-tasks { list-style:none; margin:0 0 28px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+.admin-tasks a { display:flex; flex-direction:column; gap:2px; height:100%; padding:18px; border:1px solid var(--line); border-left:6px solid var(--teal); text-decoration:none; color:var(--ink); transition:background-color .2s,border-color .2s; }
+.admin-tasks a:hover { background:var(--mist); border-left-color:var(--gold); }
+.admin-tasks strong { font-size:1.1rem; }
+.admin-tasks span { color:var(--muted); font-size:.95rem; }
+.admin-panel { background:var(--mist); padding:18px 20px; margin:0 0 28px; }
+.admin-panel h2, .admin h2 { font-size:1.25rem; }
+.admin-panel > :last-child { margin-bottom:0; }
+.admin-intro { max-width:640px; }
+.admin-guide, .admin-extra { border-bottom:1px solid var(--line); max-width:640px; }
+.admin-guide summary, .admin-extra summary, .admin-tips summary { cursor:pointer; padding:12px 0; font-weight:600; }
+.admin-guide:last-of-type { margin-bottom:28px; }
+.admin-guide li { margin-bottom:6px; }
+.admin-tips { background:var(--paper); border-left:4px solid var(--gold); padding:0 16px; margin-bottom:20px; max-width:640px; }
+.admin-field em { font-weight:400; font-style:normal; color:var(--muted); font-size:.9rem; }
+.admin-field .ant-input-textarea-show-count { margin-bottom:18px; }
+.admin-extra .admin-form { padding:8px 0 16px; }
+.admin-form > label.admin-consent, .admin-consent { display:flex; flex-direction:row; align-items:flex-start; gap:10px; }
+.admin-consent input, .admin-checks input { width:20px; height:20px; flex:none; margin-top:2px; }
+.admin-state { margin:0; padding:10px 14px; background:var(--mist); border-left:4px solid #7a98a3; font-weight:600; }
+.admin-state-live { background:#fff6d6; border-color:var(--gold); }
+.admin-actions { border-top:2px solid var(--ink); padding-top:14px; }
+.admin-actions p { font-size:.95rem; }
+.admin-actions .ant-btn { height:auto; min-height:44px; white-space:normal; }
+.admin-danger { margin-top:24px; padding-top:16px; border-top:1px solid var(--line); }
+.admin-confirm { display:block; max-width:260px; }
+.admin :is(summary,select,input[type="file"],input[type="checkbox"]):focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+
+html body .ant-input-data-count,
+html body .ant-input-textarea-show-count::after {
+  color: #4a626c !important;
+}
+.admin-guide ~ .admin-panel {
+  max-width: 640px;
+}

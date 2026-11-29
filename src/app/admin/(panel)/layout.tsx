@@ -15,6 +15,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <form action={signOut}><Button htmlType="submit">Sign out</Button></form>
         </div>
         <AdminNav links={[
+          { href: "/admin/help", label: "Help guide" },
           ...Object.entries(sections).map(([key, s]) => ({ href: `/admin/${key}`, label: s.label })),
           { href: "/admin/account", label: "Password" },
         ]} />
