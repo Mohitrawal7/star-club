@@ -1,20 +1,63 @@
-import { ArrowRightOutlined, BgColorsOutlined, CameraOutlined, StarFilled, TrophyOutlined } from "@/components/icons";
+import { ArrowRightOutlined, CameraOutlined, StarFilled } from "@/components/icons";
 import Image from "next/image";
 import Link from "next/link";
 import LinkButton from "@/components/LinkButton";
-import { NoticeList, PhotoGrid, SampleBadge, Section, SponsorGrid, eventDates } from "@/components/blocks";
+import FocusAreas, { type FocusArea } from "@/components/home/FocusAreas";
+import { PhotoGrid, SampleBadge, Section, SponsorGrid, eventDates } from "@/components/blocks";
 import { club, getNotices, getPhotos, getSettings, splitEvents } from "@/content";
+import { formatDate } from "@/lib/dates";
 
 export const revalidate = 3600; // keeps upcoming/past correct as dates change
 
 export default async function Home() {
   const { upcoming, past } = await splitEvents();
   const featured = upcoming[0] ?? past[0];
-  const photos = (await getPhotos()).slice(0, 6);
+  const allPhotos = await getPhotos();
   const notices = (await getNotices()).slice(0, 3);
   const settings = await getSettings();
-  const featuredPhoto = featured ? (await getPhotos(featured.slug))[0] : undefined;
+
+  const events = [...upcoming, ...past];
+  // The highlight above already shows the featured event, so list only the others.
+  const moreEvents = events.filter((e) => e.slug !== featured?.slug).slice(0, 3);
+  // A newly announced event may have no sponsors yet. Keep crediting the latest event that has them.
+  const sponsored = events.find((e) => e.sponsors.length > 0);
+  const photosOf = (slug?: string) => (slug ? allPhotos.filter((p) => p.eventSlug === slug) : []);
+  const featuredPhoto = photosOf(featured?.slug)[0];
   const featuredImage = featuredPhoto?.src ?? club.heroImage;
+
+  // Each focus card follows the newest event in its category, so admin updates appear without code changes.
+  const newest = (category: "Sports" | "Creative") => events.find((e) => e.category === category);
+  const focusPhoto = (slug?: string) => {
+    const photos = photosOf(slug);
+    return photos.find((p) => p.id !== featuredPhoto?.id) ?? photos[0];
+  };
+  const sports = newest("Sports");
+  const creative = newest("Creative");
+  const sportsPhoto = focusPhoto(sports?.slug);
+  const creativePhoto = focusPhoto(creative?.slug);
+  const areas: FocusArea[] = [
+    {
+      title: "Sports",
+      description: "Matches that bring players, teams and supporters together on the same ground.",
+      image: sportsPhoto?.src ?? "/hero-court.svg",
+      imageAlt: sportsPhoto?.alt ?? "",
+      href: sports ? `/events/${sports.slug}` : "/events",
+      linkLabel: sports ? `See the ${sports.title}` : "See events",
+    },
+    {
+      title: "Creative activities",
+      description: creative ? creative.summary : "Our second priority for the first year. No creative event has been announced yet.",
+      image: creativePhoto?.src ?? "/creative-art.svg",
+      imageAlt: creativePhoto?.alt ?? "",
+      href: creative ? `/events/${creative.slug}` : "/notices",
+      linkLabel: creative ? `See ${creative.title}` : "Watch for announcements",
+    },
+  ];
+
+  // Avoid repeating pictures already shown higher up, unless there are too few.
+  const used = new Set([featuredPhoto?.id, sportsPhoto?.id, creativePhoto?.id]);
+  const unused = allPhotos.filter((p) => !used.has(p.id));
+  const photos = (unused.length >= 4 ? unused : allPhotos).slice(0, 4);
 
   return (
     <>
@@ -38,20 +81,7 @@ export default async function Home() {
         </div>
       </div>
 
-      <Section title="What we’re focusing on">
-        <div className="focus">
-          <article className="focus-tile focus-sports">
-            <TrophyOutlined aria-hidden="true" className="focus-icon" />
-            <h3>Sports</h3>
-            <p>Bringing players and teams together, including through our futsal cup.</p>
-          </article>
-          <article className="focus-tile focus-creative">
-            <BgColorsOutlined aria-hidden="true" className="focus-icon" />
-            <h3>Creative activities</h3>
-            <p>Our second focus for the first year. Activities will be shared here once announced.</p>
-          </article>
-        </div>
-      </Section>
+      <FocusAreas areas={areas} />
 
       {featured && (
         <section className="feature">
@@ -76,48 +106,88 @@ export default async function Home() {
         </section>
       )}
 
-      {upcoming.length > 0 && past[0] && (
-        <Section title="Latest past event"><p><Link href={`/events/${past[0].slug}`}>{past[0].title}</Link></p></Section>
-      )}
-
       {photos.length > 0 && (
-        <Section title="Moments from the club" action={<Link href="/gallery">Open gallery</Link>}>
-          <div className="mosaic"><PhotoGrid photos={photos.slice(0, 5)} /></div>
+        <Section title="Moments from the club" action={<Link href="/gallery">Open the gallery</Link>}>
+          <div className={photos.length === 4 ? "mosaic" : undefined}><PhotoGrid photos={photos} /></div>
         </Section>
       )}
 
-      {notices.length > 0 && (
-        <Section title="Notices" tone="soft" action={<Link href="/notices">All notices</Link>}><NoticeList notices={notices} /></Section>
-      )}
-
-      {featured && featured.sponsors.length > 0 && (
-        <Section title="Event sponsors">
-          <p>Businesses that sponsored the {featured.title}.</p>
-          <SponsorGrid sponsors={featured.sponsors} />
-        </Section>
-      )}
-
-      <section className="support">
-        <div className="container">
-          <h2>Support us</h2>
-          <p>Interested in supporting Star Club’s sports and creative activities? Talk to us about sponsoring a future event.</p>
-          <LinkButton href="/contact#support" size="large" ghost>Contact us about support</LinkButton>
+      <section className="next" aria-labelledby="next-heading">
+        <div className="container next-grid">
+          <div>
+            <h2 id="next-heading">{upcoming.length > 0 ? "More events" : "What’s next"}</h2>
+            {upcoming.length === 0 && (
+              <p>No upcoming event has been announced yet. When one is confirmed, you’ll find it here and on the events page.</p>
+            )}
+            {moreEvents.length > 0 && upcoming.length > 0 && (
+              <ul className="rows">
+                {moreEvents.map((e) => (
+                  <li key={e.slug}><Link href={`/events/${e.slug}`}>{e.title}</Link><span>{eventDates(e)}, {e.venue}</span></li>
+                ))}
+              </ul>
+            )}
+            <p><Link href="/events">All events</Link></p>
+          </div>
+          <div>
+            <h3>Latest notices</h3>
+            {notices.length > 0 ? (
+              <ul className="rows">
+                {notices.map((n) => (
+                  <li key={n.slug}>
+                    <Link href={`/notices/${n.slug}`}>{n.title}</Link>
+                    <span>{formatDate(n.publishedAt)} {n.sample && <SampleBadge />}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p>No notices have been published yet.</p>}
+            <p><Link href="/notices">All notices</Link></p>
+          </div>
         </div>
       </section>
 
-      <section className="join">
-        <div className="container join-row">
+      <section className="support" aria-labelledby="support-heading">
+        <div className="container support-grid">
           <div>
-            <h2>Join and follow</h2>
-            {settings.socials.length > 0 ? (
-              <p>
-                Follow us: {settings.socials.map((s) => s.url
-                  ? <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer">{s.label} </a>
-                  : <span key={s.label}>{s.label} <SampleBadge /></span>)}
-              </p>
-            ) : <p>Social media links will be added soon.</p>}
+            <h2 id="support-heading">Support our next event</h2>
+            <p>If you or your business would like to sponsor or help with a future event, talk to us.</p>
+            <LinkButton href="/contact#support" size="large" type="primary">Talk to us about support</LinkButton>
           </div>
-          <LinkButton href="/join" size="large">Apply for membership</LinkButton>
+          {sponsored && (
+            <div className="support-sponsors">
+              <h3>Sponsors of the {sponsored.title}</h3>
+              <SponsorGrid sponsors={sponsored.sponsors} />
+              {sponsored.sponsorNote && <p>{sponsored.sponsorNote}</p>}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="take-part" aria-labelledby="take-part-heading">
+        <div className="container">
+          <h2 id="take-part-heading">Take part</h2>
+          <ul className="ways">
+            <li>
+              <h3>Become a member</h3>
+              <p>Send an application for the working committee to review. Applying does not guarantee membership.</p>
+              <Link href="/join">How to apply</Link>
+            </li>
+            <li>
+              <h3>Follow the club</h3>
+              {settings.socials.length > 0 ? (
+                <p className="social-row">
+                  {settings.socials.map((s) => s.url
+                    ? <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                    : <span key={s.label}>{s.label} <SampleBadge /></span>)}
+                </p>
+              ) : <p>Our social media links will be added soon. Until then, check the notices page for updates.</p>}
+              {settings.socials.length === 0 && <Link href="/notices">Read notices</Link>}
+            </li>
+            <li>
+              <h3>Ask a question</h3>
+              <p>Find the club’s contact details and location.</p>
+              <Link href="/contact">Contact the club</Link>
+            </li>
+          </ul>
         </div>
       </section>
     </>

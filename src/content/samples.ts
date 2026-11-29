@@ -1,5 +1,5 @@
 /* SAMPLE CONTENT: invented placeholders for previews only. None of this is real. */
-import type { ClubEvent, Notice, Photo, SiteSettings } from "./types";
+import type { ClubEvent, Notice, SiteSettings } from "./types";
 
 export const sampleResults: NonNullable<ClubEvent["results"]> = {
   sample: true,
@@ -8,14 +8,6 @@ export const sampleResults: NonNullable<ClubEvent["results"]> = {
     { label: "Runner-up", value: "Sample Team B" },
   ],
 };
-
-export const samplePhotos: Photo[] = [1, 2, 3, 4, 5, 6].map((n) => ({
-  id: `sample-${n}`,
-  src: `/samples/photo-${n}.jpeg`,
-  alt: `Sample photo placeholder ${n}`,
-  eventSlug: "bhuwan-memorial-futsal-cup",
-  sample: true,
-}));
 
 export const sampleNotices: Notice[] = [
   {

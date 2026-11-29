@@ -38,7 +38,20 @@ export const events: ClubEvent[] = [
 ];
 
 export const realNotices: Notice[] = [];
-export const realPhotos: Photo[] = [];
+/* Club photos shipped with the website. They are shown only until photos are published in the admin area.
+   To remove one, delete its line here and its file in public/photos. Order matters on the home page. */
+const futsalPhoto = (n: number, alt: string): Photo => ({
+  id: `futsal-cup-${n}`, src: `/photos/futsal-cup-${n}.jpeg`, alt, eventSlug: "bhuwan-memorial-futsal-cup",
+});
+
+export const bundledPhotos: Photo[] = [
+  futsalPhoto(1, "A group celebrating with trophies and a winner’s board in front of the tournament banner"),
+  futsalPhoto(5, "Players from two futsal teams greeting each other on the pitch"),
+  futsalPhoto(2, "A large group posing in front of the tournament banner"),
+  futsalPhoto(3, "A football being handed over during a ceremony beside the pitch"),
+  futsalPhoto(4, "A futsal team in matching shirts posing in front of the tournament banner"),
+  futsalPhoto(6, "Spectators seated beside the pitch under Nepali flags"),
+];
 export const realCommittee: string[] = [];
 
 export const realSettings: SiteSettings = {

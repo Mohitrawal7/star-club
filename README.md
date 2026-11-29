@@ -27,3 +27,7 @@ Row Level Security enforces who can read and write. Only the publishable key is 
 ## Status
 - Built and tested locally: public pages, database setup, admin sign-in, publishing, uploads
 - Still required: testing on the real Supabase and Vercel projects (SETUP.md step 6)
+
+## Bundled photos
+
+The futsal cup photos in `public/photos` are listed in `bundledPhotos` (`src/content/data.ts`). They show on the home page, gallery and event page, including on the live site, until at least one photo is published in the admin area. Publishing one replaces all of them. They cannot be deleted from the admin area, and they come back if every admin photo is removed. To take one down, delete its line and its file, then redeploy.

@@ -4,8 +4,8 @@ import { showSamples } from "@/lib/flags";
 import { todayInNepal } from "@/lib/dates";
 import { mediaUrl, supabaseConfigured } from "@/lib/supabase/env";
 import { publicClient } from "@/lib/supabase/public";
-import { club, events, realCommittee, realNotices, realPhotos, realSettings } from "./data";
-import { sampleCommittee, sampleNotices, samplePhotos, sampleResults, sampleSettings } from "./samples";
+import { club, events, bundledPhotos, realCommittee, realNotices, realSettings } from "./data";
+import { sampleCommittee, sampleNotices, sampleResults, sampleSettings } from "./samples";
 import { toEvent, toSettings } from "./map";
 import type { ClubEvent, Notice, Photo, SiteSettings } from "./types";
 
@@ -14,7 +14,7 @@ export { club } from "./data";
 type Content = { events: ClubEvent[]; notices: Notice[]; photos: Photo[]; committee: string[]; settings: SiteSettings };
 
 const localContent: Content = {
-  events, notices: realNotices, photos: realPhotos, committee: realCommittee,
+  events, notices: realNotices, photos: bundledPhotos, committee: realCommittee,
   settings: { ...realSettings, registration: club.registration },
 };
 
@@ -40,10 +40,13 @@ async function databaseContent(): Promise<Content> {
       slug: n.slug, title: n.title, publishedAt: n.published_at,
       body: String(n.body).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
     })),
-    photos: (ph.data ?? []).map((p) => ({
-      id: p.id, src: mediaUrl(p.storage_path), alt: p.alt_text,
-      eventSlug: p.event_id ? slugs.get(p.event_id) : undefined,
-    })),
+    // Until the admins publish photos, show the bundled ones, but only for events that are still published.
+    photos: ph.data?.length
+      ? ph.data.map((p) => ({
+          id: p.id, src: mediaUrl(p.storage_path), alt: p.alt_text,
+          eventSlug: p.event_id ? slugs.get(p.event_id) : undefined,
+        }))
+      : bundledPhotos.filter((p) => eventRows.some((e) => e.slug === p.eventSlug)),
     committee: (co.data ?? []).map((c) => c.name),
     settings: toSettings(se.data!, club.location),
   };
@@ -72,8 +75,7 @@ export async function splitEvents() {
 }
 
 export async function getPhotos(eventSlug?: string) {
-  const real = (await load()).photos;
-  const photos = real.length || !showSamples ? real : samplePhotos;
+  const { photos } = await load();
   return eventSlug ? photos.filter((p) => p.eventSlug === eventSlug) : photos;
 }
 
