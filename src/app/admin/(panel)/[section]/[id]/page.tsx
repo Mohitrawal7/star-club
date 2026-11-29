@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import SectionHelp from "@/components/admin/SectionHelp";
+import PageHeader from "@/components/admin/PageHeader";
 import RecordForm from "@/components/admin/RecordForm";
 import { requireAdmin } from "@/lib/admin/auth";
 import { sections } from "@/lib/admin/sections";
@@ -33,8 +32,11 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/[
 
   return (
     <>
-      <p><Link href={key === "settings" ? "/admin" : `/admin/${key}`}>← Back to {key === "settings" ? "the dashboard" : section.label.toLowerCase()}</Link></p>
-      <SectionHelp section={section} title={key === "settings" ? section.label : `${isNew ? "Add" : "Edit"} ${section.singular}`} />
+      <PageHeader
+        title={key === "settings" ? section.label : `${isNew ? "Add" : "Edit"} ${section.singular}`}
+        back={key === "settings" ? undefined : { href: `/admin/${key}`, label: section.label.toLowerCase() }}
+        intro={<>{section.intro} <a href={section.publicPath} target="_blank" rel="noopener noreferrer">See it on the website (new tab)</a></>}
+        warnings={section.warnings} tips={section.tips} />
       <RecordForm
         key={id}
         sectionKey={key} section={section} id={isNew ? null : id} record={record}

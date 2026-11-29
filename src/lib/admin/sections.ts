@@ -23,6 +23,8 @@ export type Section = {
   intro: string;
   /** Public page where this content appears. */
   publicPath: string;
+  /** Consent and publishing warnings, always visible. */
+  warnings?: string[];
   tips?: string[];
   fields: Field[];
 };
@@ -34,9 +36,10 @@ export const sections: Record<string, Section> = {
   events: {
     table: "events", label: "Events", singular: "event", titleField: "title",
     order: { column: "start_date", ascending: false }, hasStatus: true, preview: true,
-    intro: "Matches, tournaments and creative activities. Each published event gets its own page. The website marks it Upcoming, Happening now or Past from its dates.",
+    intro: "Matches, tournaments and creative activities.",
     publicPath: "/events",
-    tips: ["Add only confirmed dates and venues.", "After saving an event, add its pictures under Photos and choose this event.", "Add winners under “Results and awards” only after they are confirmed."],
+    warnings: ["Add only confirmed dates, venues and results."],
+    tips: ["Each published event gets its own page. The website marks it Upcoming, Happening now or Past from its dates.", "After saving an event, add its pictures under Photos and choose this event."],
     fields: [
       { name: "title", label: "Event name", type: "text", required: true, max: 160 },
       { name: "category", label: "Type of event", type: "select", options: ["Sports", "Creative"], required: true },
@@ -60,9 +63,10 @@ export const sections: Record<string, Section> = {
   notices: {
     table: "notices", label: "Notices", singular: "notice", titleField: "title",
     order: { column: "published_at", ascending: false }, hasStatus: true, preview: true,
-    intro: "Official announcements. The newest appear on the home page and the Notices page.",
+    intro: "Official announcements for the home page and the Notices page.",
     publicPath: "/notices",
-    tips: ["Put the most important information in the first sentence.", "Do not include private phone numbers or documents."],
+    warnings: ["Do not include private phone numbers or documents."],
+    tips: ["Put the most important information in the first sentence."],
     fields: [
       { name: "title", label: "Title", type: "text", required: true, max: 160 },
       { name: "published_at", label: "Notice date", type: "date", required: true, help: "The date shown with the notice. A future date does not delay publishing." },
@@ -73,14 +77,10 @@ export const sections: Record<string, Section> = {
   photos: {
     table: "photos", label: "Photos", singular: "photo", titleField: "alt_text",
     order: { column: "sort_order", ascending: true }, hasStatus: true,
-    intro: "Pictures for the Gallery, event pages, the home page and the banners at the top of pages.",
+    intro: "Pictures for the Gallery, event pages, the home page and page banners.",
     publicPath: "/gallery",
-    tips: [
-      "Publish only pictures you have permission to use. Children need a parent or guardian’s consent.",
-      "Publishing your first photo here replaces all the photos that came with the website. Have the ones you want to keep ready to upload.",
-      "The photos that came with the website cannot be deleted here, and they return if you remove all of your own.",
-      "The home page banner uses the lowest position number among the newest event’s photos.",
-    ],
+    warnings: ["Publish only pictures you have permission to use. Children need a parent or guardian’s consent.", "Anyone who has a photo’s direct file link can open it, even while it is a draft.", "Publishing your first photo here replaces all the photos that came with the website, so have the ones you want to keep ready."],
+    tips: ["The photos that came with the website cannot be deleted here, and they return if you remove all of your own.", "The home page banner uses the lowest position number among the newest event’s photos."],
     fields: [
       { name: "storage_path", label: "Photo", type: "image", required: true, help: "JPEG, PNG or WebP, up to 5 MB. Wide (landscape) pictures work best." },
       { name: "alt_text", label: "What is in the picture?", type: "text", required: true, max: 200, help: "Read aloud to people who cannot see it. Describe what is visible.", example: "Two futsal teams greeting each other on the pitch" },
@@ -91,9 +91,9 @@ export const sections: Record<string, Section> = {
   social: {
     table: "social_posts", label: "Social posts", singular: "social post", titleField: "caption",
     order: { column: "posted_on", ascending: false }, hasStatus: true,
-    intro: "Show what the club has shared on Facebook and other platforms. The six newest appear on the home page. Posts are not copied automatically, so add each one here.",
+    intro: "Posts the club has shared on Facebook and other platforms.",
     publicPath: "/",
-    tips: ["On Facebook, use the post’s Share button, then Copy link.", "Check that the post is public, or visitors cannot open it."],
+    tips: ["Posts are not copied automatically, so add each one here. The six newest appear on the home page.", "On Facebook, use the post’s Share button, then Copy link.", "Check that the post is public, or visitors cannot open it."],
     fields: [
       { name: "platform", label: "Where was it posted?", type: "select", options: ["Facebook", "Instagram", "TikTok", "YouTube", "Other"], required: true },
       { name: "post_url", label: "Link to the post", type: "url", required: true, max: 500, help: "Paste the full link. It must start with https://" },
@@ -103,19 +103,19 @@ export const sections: Record<string, Section> = {
     ],
   },
   committee: {
-    table: "committee_members", label: "Working committee", singular: "name", titleField: "name",
+    table: "committee_members", label: "Working committee", singular: "committee member", titleField: "name",
     order: { column: "sort_order", ascending: true }, hasStatus: true,
     intro: "Names of the working committee, shown on the About page.",
     publicPath: "/about",
-    tips: ["Publish a name only if that person has agreed."],
+    warnings: ["Publish a name only if that person has agreed."],
     fields: [{ name: "name", label: "Full name", type: "text", required: true, max: 120 }, sortOrder],
   },
   sponsors: {
     table: "sponsors", label: "Sponsors", singular: "sponsor", titleField: "name",
     order: { column: "name", ascending: true }, hasStatus: true,
-    intro: "Businesses that sponsor events. After adding one, open the event and tick it.",
+    intro: "Businesses that sponsor events.",
     publicPath: "/events",
-    tips: ["Adding a sponsor here does not show it by itself. Publish it, then tick it on the event."],
+    tips: ["Adding a sponsor here does not show it by itself. Publish it, then open the event and tick it."],
     fields: [
       { name: "name", label: "Business name", type: "text", required: true, max: 120 },
       { name: "logo_path", label: "Logo", type: "image", help: "Use the logo the business gave you. JPEG, PNG or WebP, up to 5 MB." },
@@ -125,9 +125,10 @@ export const sections: Record<string, Section> = {
   settings: {
     table: "site_settings", label: "Contacts and settings", singular: "settings", titleField: "registration_wording",
     order: { column: "id", ascending: true }, hasStatus: false,
-    intro: "Club contact details, social page links, the membership form and the registration statement. Saving changes the website straight away; there is no draft.",
+    intro: "Contact details, social links, the membership form and the registration statement.",
     publicPath: "/contact",
-    tips: ["These are public. Use contact details the club is happy for anyone to see.", "Leave a box empty to hide it."],
+    warnings: ["Saving changes the website straight away. There is no draft.", "These details are public. Use only ones the club is happy for anyone to see."],
+    tips: ["Leave a box empty to hide it."],
     fields: [
       { name: "email", label: "Public email", type: "email", max: 200 },
       { name: "phone", label: "Public phone", type: "phone", max: 25, example: "+977 followed by the number" },

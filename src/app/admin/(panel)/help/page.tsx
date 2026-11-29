@@ -1,8 +1,9 @@
 import Link from "next/link";
+import PageHeader from "@/components/admin/PageHeader";
 import { requireAdmin } from "@/lib/admin/auth";
 
 const guides: { title: string; steps: React.ReactNode[] }[] = [
-  { title: "Add a new event", steps: [
+  { title: "Add event", steps: [
     <>Open <Link href="/admin/events/new">Add event</Link>.</>,
     "Fill in the name, type, summary, dates, venue and organizer. Use only confirmed details.",
     "Press Save draft. Then use “Preview last saved version” to check the wording.",
@@ -15,33 +16,37 @@ const guides: { title: string; steps: React.ReactNode[] }[] = [
     "Add a short report in “Longer description or report”.",
     "Press “Save and keep published”.",
   ] },
-  { title: "Post a notice", steps: [
+  { title: "Add notice", steps: [
     <>Open <Link href="/admin/notices/new">Add notice</Link>.</>,
     "Write a clear title and the notice text. Leave an empty line between paragraphs.",
     "Check names, dates and times, then press Publish.",
   ] },
-  { title: "Upload photos", steps: [
+  { title: "Add photos", steps: [
     "Get permission first. For children, get a parent or guardian’s consent.",
     "Your first published photo replaces all the photos that came with the website, so prepare the ones you want to keep.",
     <>Use <Link href="/admin/photos/bulk">Add several photos</Link>, or <Link href="/admin/photos/new">Add photo</Link> for one.</>,
-    "Describe what is visible, choose the event, tick the permission box and upload.",
+    "Describe what is visible, choose the event, tick the permission box, then upload or save.",
     "To choose the home page banner, open a photo from the newest event and give it the lowest position number, for example -1.",
   ] },
-  { title: "Show a Facebook or other social post", steps: [
+  { title: "Add social post", steps: [
     "Open the post on Facebook or the other platform and copy its link. Check that the post is public.",
     <>Open <Link href="/admin/social/new">Add social post</Link>.</>,
     "Choose the platform, paste the link, copy the caption and choose the date. A picture is optional.",
     "Press Publish. The home page shows the six newest posts.",
   ] },
-  { title: "Add a sponsor to an event", steps: [
+  { title: "Add sponsor to an event", steps: [
     <>Open <Link href="/admin/sponsors/new">Add sponsor</Link>, enter the name and press Publish.</>,
     <>Open the event under <Link href="/admin/events">Events</Link>, tick the sponsor and save it as published.</>,
   ] },
-  { title: "Change contacts or open membership applications", steps: [
+  { title: "Edit contacts or open membership applications", steps: [
     <>Open <Link href="/admin/settings/1">Contacts and settings</Link>.</>,
     "Enter only contact details and links the club has approved for the public.",
     "Adding the membership form link shows the application button. Remove the link to close applications.",
     "Press Save changes.",
+  ] },
+  { title: "Add committee member", steps: [
+    "Ask the person to agree to their name being shown.",
+    <>Open <Link href="/admin/committee/new">Add committee member</Link>, enter the full name and press Publish.</>,
   ] },
 ];
 
@@ -58,8 +63,7 @@ export default async function Help() {
   await requireAdmin();
   return (
     <>
-      <h1>How to use the admin area</h1>
-      <p>Open a question to see the steps.</p>
+      <PageHeader title="Help guide" intro="Open a question to see the steps." />
       <h2>Everyday tasks</h2>
       {guides.map((g) => (
         <details key={g.title} className="admin-guide">

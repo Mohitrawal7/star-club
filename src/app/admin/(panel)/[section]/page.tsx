@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import SectionHelp from "@/components/admin/SectionHelp";
+import PageHeader from "@/components/admin/PageHeader";
 import AdminList from "@/components/admin/AdminList";
 import LinkButton from "@/components/LinkButton";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -15,16 +15,17 @@ export default async function List({ params }: PageProps<"/admin/[section]">) {
   const section = sections[key];
   const { data, error } = await supabase.from(section.table).select("*").order(section.order.column, { ascending: section.order.ascending });
   if (key === "social" && (error?.code === "PGRST205" || error?.code === "42P01")) {
-    return <><h1>{section.label}</h1><p>One setup step is needed first: in Supabase, open the SQL Editor and run <code>supabase/002-social-posts.sql</code> once. Then reload this page.</p></>;
+    return <PageHeader title={section.label} intro={<>One setup step is needed first: in Supabase, open the SQL Editor and run <code>supabase/002-social-posts.sql</code> once. Then reload this page.</>} />;
   }
   if (error) throw new Error(error.message);
   return (
     <>
-      <SectionHelp section={section} />
-      <div className="actions admin-toolbar">
-        <LinkButton href={`/admin/${key}/new`} type="primary">Add {section.singular}</LinkButton>
-        {key === "photos" && <LinkButton href="/admin/photos/bulk">Add several photos</LinkButton>}
-      </div>
+      <PageHeader title={section.label} warnings={section.warnings} tips={section.tips}
+        intro={<>{section.intro} <a href={section.publicPath} target="_blank" rel="noopener noreferrer">See it on the website (new tab)</a></>}
+        actions={<>
+          <LinkButton href={`/admin/${key}/new`} type="primary">Add {section.singular}</LinkButton>
+          {key === "photos" && <LinkButton href="/admin/photos/bulk">Add several photos</LinkButton>}
+        </>} />
       {data.length ? (
         <AdminList label={section.label} rows={data.map((row) => {
           const date: string | undefined = row.start_date ?? row.published_at ?? row.posted_on;

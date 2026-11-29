@@ -68,4 +68,4 @@ and run `add-admin.sql` again. Website content is not affected. Keep two-step ve
 The free plan has no automatic backups. Weekly, export the database and download the `media` files to private club storage.
 
 ## For the club's admins
-After signing in at `/admin`, start from the dashboard. **Help guide** has step-by-step instructions for everyday tasks and common problems. No code changes are needed for events, notices, photos, social posts, committee names, sponsors or contact details.
+After signing in at `/admin`, start from **Home**. On a phone, press **Menu** to move between sections. **Help guide** has step-by-step instructions for everyday tasks and common problems. No code changes are needed for events, notices, photos, social posts, committee names, sponsors or contact details.

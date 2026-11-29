@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <AntdRegistry>
           <ThemeProvider>
-            <a href="#main" className="skip-link">Skip to content</a>
+            <HideOnAdmin><a href="#main" className="skip-link">Skip to content</a></HideOnAdmin>
             {showSamples && (
               <HideOnAdmin><p className="sample-banner">Preview: items marked “Sample” are not real.</p></HideOnAdmin>
             )}

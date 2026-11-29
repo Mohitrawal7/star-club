@@ -1,14 +1,13 @@
 import Link from "next/link";
+import PageHeader from "@/components/admin/PageHeader";
 import { requireAdmin } from "@/lib/admin/auth";
 import { sections } from "@/lib/admin/sections";
 
 const tasks = [
-  { href: "/admin/events/new", title: "Add an event", text: "A match, tournament or activity." },
-  { href: "/admin/notices/new", title: "Post a notice", text: "Make an announcement." },
-  { href: "/admin/photos/bulk", title: "Upload photos", text: "Add several pictures at once." },
-  { href: "/admin/social/new", title: "Share a social post", text: "Show a Facebook or other post." },
-  { href: "/admin/settings/1", title: "Update contact details", text: "Email, phone, links and membership form." },
-  { href: "/admin/sponsors/new", title: "Add a sponsor", text: "A business that supports an event." },
+  { href: "/admin/events/new", title: "Add event", text: "A match, tournament or activity." },
+  { href: "/admin/notices/new", title: "Add notice", text: "Make an announcement." },
+  { href: "/admin/photos/bulk", title: "Add several photos", text: "Upload pictures together." },
+  { href: "/admin/social/new", title: "Add social post", text: "Show a Facebook or other post." },
 ];
 
 export default async function Dashboard() {
@@ -26,53 +25,42 @@ export default async function Dashboard() {
   });
   const contacts = settings.data as Record<string, string | null> | null;
   const live = (key: string) => content.find((c) => c.key === key)?.live;
-  const checklist = [
-    ...(contacts ? [
-      { done: Boolean(contacts.email || contacts.phone), text: "Add a public email or phone number", href: "/admin/settings/1" },
-      { done: Boolean(contacts.facebook_url || contacts.instagram_url || contacts.tiktok_url || contacts.youtube_url), text: "Add a social page link", href: "/admin/settings/1" },
-      { done: Boolean(contacts.membership_form_url), text: "Add the membership form link, when you are ready to accept applications", href: "/admin/settings/1" },
-    ] : []),
-    ...(live("photos") === undefined ? [] : [{ done: live("photos")! > 0, text: "Publish your own approved photos", href: "/admin/photos" }]),
-    ...(live("committee") === undefined ? [] : [{ done: live("committee")! > 0, text: "Add working committee names, with each person’s agreement", href: "/admin/committee" }]),
+  // One line for each place to go, so the same link never appears twice.
+  const missingContacts = contacts ? [
+    !(contacts.email || contacts.phone) && "a public email or phone number",
+    !(contacts.facebook_url || contacts.instagram_url || contacts.tiktok_url || contacts.youtube_url) && "a social page link",
+    !contacts.membership_form_url && "the membership form link (when ready for applications)",
+  ].filter(Boolean) : [];
+  const todo = [
+    ...(missingContacts.length ? [{ text: "Contacts and settings", detail: `Add ${missingContacts.join(", ")}.`, href: "/admin/settings/1" }] : []),
+    ...(live("photos") === 0 ? [{ text: "Photos", detail: "Publish your own approved photos.", href: "/admin/photos" }] : []),
+    ...(live("committee") === 0 ? [{ text: "Working committee", detail: "Add names, with each person’s agreement.", href: "/admin/committee" }] : []),
   ];
-  const todo = checklist.filter((c) => !c.done);
 
   return (
     <>
-      <h1>What would you like to do?</h1>
+      <PageHeader title="Home" intro={<>What would you like to do? New here? Read the <Link href="/admin/help">Help guide</Link>.</>} />
       <ul className="admin-tasks">
         {tasks.map((t) => <li key={t.href}><Link href={t.href}><strong>{t.title}</strong><span>{t.text}</span></Link></li>)}
       </ul>
-
-      <section className="admin-panel" aria-labelledby="how">
-        <h2 id="how">How changes reach the website</h2>
-        <ol>
-          <li><strong>Fill in the form.</strong> Boxes marked “required” cannot be empty.</li>
-          <li><strong>Save draft</strong> keeps your work hidden from the website, so you can finish it later.</li>
-          <li><strong>Publish</strong> shows it on the website. No developer is needed.</li>
-        </ol>
-        <p>Contacts and settings have no draft: saving them changes the website. A photo’s direct file link can be opened by anyone who has it, even while the photo is a draft.</p>
-        <p><Link href="/admin/help">Read the step-by-step guide</Link></p>
-      </section>
+      <p className="admin-note"><strong>Save draft</strong> keeps work off the website. <strong>Publish</strong> shows it to everyone. Contacts and settings have no draft. A photo’s direct file link works even while it is a draft.</p>
 
       {todo.length > 0 && (
         <section className="admin-panel" aria-labelledby="todo">
-          <h2 id="todo">Still to add ({todo.length})</h2>
-          <ul>{todo.map((c) => <li key={c.text}><Link href={c.href}>{c.text}</Link></li>)}</ul>
+          <h2 id="todo">Still to add</h2>
+          <ul>{todo.map((c) => <li key={c.href}><Link href={c.href}>{c.text}</Link>: {c.detail}</li>)}</ul>
         </section>
       )}
 
       <h2>Your content</h2>
-      <ul className="admin-list">
+      <dl className="admin-counts">
         {content.map((c) => (
-          <li key={c.key}>
-            <span className="admin-list-text">
-              <Link href={`/admin/${c.key}`}>{c.label}</Link>
-              <small>{c.live === undefined ? "Open this section to check it" : `${c.live} published, ${c.drafts} ${c.drafts === 1 ? "draft" : "drafts"}`}</small>
-            </span>
-          </li>
+          <div key={c.key}>
+            <dt>{c.label}</dt>
+            <dd>{c.live === undefined ? "Could not check" : `${c.live} published, ${c.drafts} ${c.drafts === 1 ? "draft" : "drafts"}`}</dd>
+          </div>
         ))}
-      </ul>
+      </dl>
     </>
   );
 }
