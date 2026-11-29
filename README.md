@@ -38,3 +38,7 @@ The futsal cup photos in `public/photos` are listed in `bundledPhotos` (`src/con
 - Add `data-reveal=""` (or `data-reveal="clip"` on a wrapper around an image) to reveal something on scroll. `RevealController` handles it; content stays visible without JavaScript or when reduced motion is on.
 - Shared pieces: `src/components/motion` (page transition, photo viewer, filters, in-page navigation).
 - Event filters appear only when there is more than one choice. Notice search appears from the seventh notice.
+
+## Social posts
+
+Admins add each post in **Admin > Social posts** (link, text, date, optional picture). The home page shows the six newest. Posts are not imported automatically. The database needs `supabase/002-social-posts.sql` run once. The section is hidden until there is a post or a social link.

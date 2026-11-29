@@ -31,8 +31,6 @@ export default function SiteHeader() {
   }, []);
 
   if (path.startsWith("/admin")) return null;
-  // Only pages that open on a dark photograph start with a see-through header.
-  const overPhoto = path === "/" || /^\/events\/.+/.test(path);
   const items = links.map(([href, label], i) => {
     const active = href === "/" ? path === "/" : path.startsWith(href);
     return (
@@ -44,7 +42,7 @@ export default function SiteHeader() {
   });
 
   return (
-    <header className={`header${scrolled || !overPhoto ? " header-solid" : ""}`}>
+    <header className={scrolled ? "header header-solid" : "header"}>
       <div className="container header-row">
         <Link href="/" className="wordmark"><StarFilled aria-hidden="true" className="wordmark-star" /> STAR CLUB</Link>
         <nav className="nav-desktop" aria-label="Main">{items}</nav>

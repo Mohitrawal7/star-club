@@ -19,6 +19,34 @@ export function Headline({ lines, className = "display" }: { lines: string[]; cl
   );
 }
 
+/** The one banner every page uses: a darkened club photo with everything centred on it. */
+export function PageHero({ photo, lines, kicker, lead, actions, children, morph, tall }: {
+  photo?: { src: string; alt: string }; lines: string[]; kicker?: React.ReactNode; lead?: React.ReactNode;
+  actions?: React.ReactNode; children?: React.ReactNode; morph?: string; tall?: boolean;
+}) {
+  const src = photo?.src ?? "/hero-court.svg";
+  const picture = (
+    <div className="hero-photo">
+      <Image src={src} alt={photo?.alt ?? ""} fill preload sizes="100vw" unoptimized={src.endsWith(".svg")} />
+    </div>
+  );
+  return (
+    <>
+      <header className={tall ? "hero hero-tall" : "hero"}>
+        {morph ? <ViewTransition name={morph} share="morph" default="none">{picture}</ViewTransition> : picture}
+        <div className="container hero-copy">
+          {kicker && <div className="hero-kicker">{kicker}</div>}
+          <Headline lines={lines} />
+          {lead && <p className="lead">{lead}</p>}
+          {actions && <div className="actions">{actions}</div>}
+          {children}
+        </div>
+      </header>
+      <div className="dhaka" aria-hidden="true" />
+    </>
+  );
+}
+
 /** A link with an arrow that moves on hover. */
 export function ArrowLink({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
   return <Link href={href} className={`arrow-link ${className}`}>{children} <ArrowRightOutlined aria-hidden="true" /></Link>;

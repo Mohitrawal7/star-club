@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLink, Headline, SampleBadge } from "@/components/blocks";
-import { getNotices } from "@/content";
+import LinkButton from "@/components/LinkButton";
+import { ArrowLink, PageHero, SampleBadge } from "@/components/blocks";
+import { getNotices, getPhotos } from "@/content";
 import { formatDate } from "@/lib/dates";
 
 export const revalidate = 3600;
@@ -18,18 +19,18 @@ export default async function NoticePage({ params }: PageProps<"/notices/[slug]"
   const index = notices.findIndex((n) => n.slug === slug);
   const notice = notices[index];
   if (!notice) notFound();
+  const photos = await getPhotos();
   const newer = notices[index - 1];
   const older = notices[index + 1];
   return (
     <article>
       <div className="progress" aria-hidden="true" />
-      <header className="hero-notices hero-article">
-        <div className="container reading">
-          <p><ArrowLink href="/notices">All notices</ArrowLink></p>
-          <Headline lines={[notice.title]} className="article-title" />
-          <p className="muted">{formatDate(notice.publishedAt)} {notice.sample && <SampleBadge />}</p>
-        </div>
-      </header>
+      <PageHero
+        photo={photos[5 % (photos.length || 1)]}
+        lines={[notice.title]}
+        lead={<>{formatDate(notice.publishedAt)} {notice.sample && <SampleBadge />}</>}
+        actions={<LinkButton href="/notices" size="large" ghost>All notices</LinkButton>}
+      />
       <div className="band">
         <div className="container reading article-body">{notice.body.map((p, i) => <p key={i} className="preline">{p}</p>)}</div>
         {(newer || older) && (

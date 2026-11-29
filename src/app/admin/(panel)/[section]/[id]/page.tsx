@@ -15,7 +15,8 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/[
   const isNew = id === "new" && key !== "settings";
   if (!isNew && !(key === "settings" ? id === "1" : isUuid(id))) notFound();
 
-  let record: Record<string, unknown> = key === "notices" ? { published_at: todayInNepal() } : {};
+  let record: Record<string, unknown> =
+    key === "notices" ? { published_at: todayInNepal() } : key === "social" ? { posted_on: todayInNepal() } : {};
   if (!isNew) {
     const { data } = await supabase.from(section.table).select("*").eq("id", id).maybeSingle();
     if (!data) notFound();

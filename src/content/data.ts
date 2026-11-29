@@ -1,4 +1,4 @@
-import type { ClubEvent, Notice, Photo, SiteSettings } from "./types";
+import type { ClubEvent, Notice, Photo, SiteSettings, SocialPost } from "./types";
 
 export const club = {
   name: "Star Club",
@@ -53,6 +53,10 @@ export const bundledPhotos: Photo[] = [
   futsalPhoto(4, "A futsal team in matching shirts posing in front of the tournament banner"),
   futsalPhoto(6, "Spectators seated beside the pitch under Nepali flags"),
 ];
+/* Used only when Supabase is not connected. With Supabase, add posts in Admin > Social posts.
+   Add real posts only: never write a caption or link that the club did not publish. */
+export const realSocialPosts: SocialPost[] = [];
+
 export const realCommittee: string[] = [];
 
 export const realSettings: SiteSettings = {

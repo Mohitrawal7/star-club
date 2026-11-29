@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { ViewTransition } from "react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import LinkButton from "@/components/LinkButton";
 import Lightbox from "@/components/motion/Lightbox";
 import SectionNav from "@/components/motion/SectionNav";
-import { ArrowLink, Headline, SampleBadge, SponsorGrid, StatusMark, eventDates } from "@/components/blocks";
+import { ArrowLink, PageHero, SampleBadge, SponsorGrid, StatusMark, eventDates } from "@/components/blocks";
 import { club, getEvent, getEvents, getPhotos } from "@/content";
 import { todayInNepal } from "@/lib/dates";
 
@@ -35,24 +33,19 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
 
   return (
     <>
-      <header className="hero-event">
-        <ViewTransition name={`event-${event.slug}`} share="morph" default="none">
-          <div className="hero-event-photo">
-            <Image src={image} alt={photos[0]?.alt ?? ""} fill preload sizes="100vw" unoptimized={image.endsWith(".svg")} />
-          </div>
-        </ViewTransition>
-        <div className="container hero-event-copy">
-          <p className="event-row-tags"><StatusMark event={event} /> <span>{event.category}</span></p>
-          <Headline lines={[event.title]} />
-          <p className="lead">{event.summary}</p>
-          <div className="actions">
-            {open
-              ? <LinkButton href={event.registrationUrl!} type="primary" size="large">Register for this event</LinkButton>
-              : photos.length > 0 && <LinkButton href="#photos" type="primary" size="large">See photos</LinkButton>}
-            <LinkButton href="#details" size="large" ghost>Event details</LinkButton>
-          </div>
-        </div>
-      </header>
+      <PageHero
+        morph={`event-${event.slug}`}
+        photo={{ src: image, alt: photos[0]?.alt ?? "" }}
+        kicker={<p className="event-row-tags"><StatusMark event={event} /> <span>{event.category}</span></p>}
+        lines={[event.title]}
+        lead={event.summary}
+        actions={<>
+          {open
+            ? <LinkButton href={event.registrationUrl!} type="primary" size="large">Register for this event</LinkButton>
+            : photos.length > 0 && <LinkButton href="#photos" type="primary" size="large">See photos</LinkButton>}
+          <LinkButton href="#details" size="large" ghost>Event details</LinkButton>
+        </>}
+      />
       <dl className="fact-strip">
         <div><dt>Date</dt><dd>{eventDates(event)}</dd></div>
         <div><dt>Venue</dt><dd>{event.venue}</dd></div>

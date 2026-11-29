@@ -1,5 +1,5 @@
 /* SAMPLE CONTENT: invented placeholders for previews only. None of this is real. */
-import type { ClubEvent, Notice, SiteSettings } from "./types";
+import type { ClubEvent, Notice, SiteSettings, SocialPost } from "./types";
 
 export const sampleResults: NonNullable<ClubEvent["results"]> = {
   sample: true,
@@ -18,6 +18,11 @@ export const sampleNotices: Notice[] = [
     sample: true,
   },
 ];
+
+export const sampleSocialPosts: SocialPost[] = ["Facebook", "Instagram", "Facebook"].map((platform, i) => ({
+  id: `sample-social-${i}`, platform, postedOn: "2026-11-26", sample: true,
+  caption: "Sample post. Your real caption will appear here. It is not something the club has posted.",
+}));
 
 export const sampleCommittee = ["Member name 1", "Member name 2", "Member name 3", "Member name 4"];
 

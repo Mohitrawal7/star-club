@@ -63,6 +63,17 @@ export const sections: Record<string, Section> = {
       { name: "event_id", label: "Event", type: "event" }, sortOrder,
     ],
   },
+  social: {
+    table: "social_posts", label: "Social posts", singular: "social post", titleField: "caption",
+    order: { column: "posted_on", ascending: false }, hasStatus: true,
+    fields: [
+      { name: "platform", label: "Platform", type: "select", options: ["Facebook", "Instagram", "TikTok", "YouTube", "Other"], required: true },
+      { name: "post_url", label: "Link to the post", type: "url", required: true, max: 500, help: "Open the post, copy its link and paste it here. The post should be public." },
+      { name: "caption", label: "Post text", type: "textarea", required: true, max: 500, help: "Copy the caption, or a short part of it." },
+      { name: "posted_on", label: "Date posted", type: "date", required: true },
+      { name: "image_path", label: "Picture (optional)", type: "image", help: "Use only pictures the club has permission to publish." },
+    ],
+  },
   committee: {
     table: "committee_members", label: "Working committee", singular: "name", titleField: "name",
     order: { column: "sort_order", ascending: true }, hasStatus: true,

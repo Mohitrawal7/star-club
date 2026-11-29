@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import LinkButton from "@/components/LinkButton";
 import CopyButton from "@/components/motion/CopyButton";
-import { ArrowLink, Headline, SampleBadge } from "@/components/blocks";
-import { getSettings } from "@/content";
+import { ArrowLink, PageHero, SampleBadge } from "@/components/blocks";
+import { getPhotos, getSettings } from "@/content";
 
 export const revalidate = 3600;
 export const metadata: Metadata = { title: "Contact", description: "Contact Star Club or ask about supporting its activities." };
 
 export default async function Contact() {
   const { email, phone, address, socials, isSample } = await getSettings();
+  const photos = await getPhotos();
   const reachable = Boolean(email || phone);
   const direct = [
     email && { label: "Email", value: email, href: `mailto:${email}` },
@@ -16,12 +17,12 @@ export default async function Contact() {
   ].filter((x): x is { label: string; value: string; href: string } => Boolean(x));
   return (
     <>
-      <header className="hero-contact">
-        <div className="container">
-          <Headline lines={["Talk to", "the club"]} />
-          <p className="lead">{reachable ? "Choose the way that suits you." : "Our email and phone number will be added soon."}</p>
-        </div>
-      </header>
+      <PageHero
+        photo={photos[2 % (photos.length || 1)]}
+        lines={["Talk to the club"]}
+        lead={reachable ? "Choose the way that suits you." : "Our email and phone number will be added soon."}
+        actions={<LinkButton href="#support" type="primary" size="large">Support us</LinkButton>}
+      />
       <section className="band" aria-labelledby="reach-title">
         <div className="container">
           <h2 id="reach-title" className="sr-only">Contact details</h2>

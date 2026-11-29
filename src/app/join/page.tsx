@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import LinkButton from "@/components/LinkButton";
-import { ArrowLink, Headline, SampleBadge } from "@/components/blocks";
-import { getSettings } from "@/content";
+import { ArrowLink, PageHero, SampleBadge } from "@/components/blocks";
+import { getPhotos, getSettings } from "@/content";
 
 export const revalidate = 3600;
 export const metadata: Metadata = { title: "Join Us", description: "Apply for Star Club membership." };
@@ -14,18 +14,18 @@ const steps = [
 
 export default async function Join() {
   const { membershipFormUrl, isSample } = await getSettings();
+  const photos = await getPhotos();
   return (
     <>
-      <header className="hero-join">
-        <div className="container">
-          <Headline lines={["Apply for", "membership"]} />
-          <p className="lead">Sending an application does not make you a member.</p>
-          <div className="actions">
-            <LinkButton href="#how" type="primary" size="large">How to apply</LinkButton>
-            <LinkButton href="/contact" size="large" ghost>Ask a question</LinkButton>
-          </div>
-        </div>
-      </header>
+      <PageHero
+        photo={photos[3 % (photos.length || 1)]}
+        lines={["Apply for membership"]}
+        lead="Sending an application does not make you a member."
+        actions={<>
+          <LinkButton href="#how" type="primary" size="large">How to apply</LinkButton>
+          <LinkButton href="/contact" size="large" ghost>Ask a question</LinkButton>
+        </>}
+      />
       <section id="how" className="band" aria-labelledby="how-title">
         <div className="container">
           <h2 id="how-title" className="title-xl" data-reveal="">How to apply</h2>

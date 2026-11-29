@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import LinkButton from "@/components/LinkButton";
 import Filtered from "@/components/motion/Filtered";
 import Lightbox from "@/components/motion/Lightbox";
-import { ArrowLink, Headline } from "@/components/blocks";
+import { ArrowLink, PageHero } from "@/components/blocks";
 import { getEvents, getPhotos } from "@/content";
 
 export const revalidate = 3600;
@@ -17,15 +18,14 @@ export default async function Gallery() {
   ].filter((g) => g.photos.length);
   return (
     <>
-      <header className="hero-gallery">
-        <div className="container">
-          <Headline lines={["Gallery"]} />
-          <p className="lead">{all.length
-            ? "Select any photo to view it full screen. Use the arrow keys, buttons or a swipe to move between photos."
-            : "Photos will be added soon."}</p>
-          <ArrowLink href="/events">See events</ArrowLink>
-        </div>
-      </header>
+      <PageHero
+        photo={all[1 % (all.length || 1)]}
+        lines={["Gallery"]}
+        lead={all.length
+          ? "Select any photo to view it full screen. Use the arrow keys, buttons or a swipe to move between photos."
+          : "Photos will be added soon."}
+        actions={<LinkButton href="/events" type="primary" size="large">See events</LinkButton>}
+      />
       {groups.length > 0 && (
         <div className="gallery-body">
           <div className="container">

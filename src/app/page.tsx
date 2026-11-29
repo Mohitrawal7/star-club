@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import LinkButton from "@/components/LinkButton";
 import FocusAreas, { type FocusArea } from "@/components/home/FocusAreas";
+import SocialPosts from "@/components/home/SocialPosts";
 import Lightbox from "@/components/motion/Lightbox";
-import { ArrowLink, Headline, SampleBadge, SponsorGrid, StatusMark, eventDates } from "@/components/blocks";
+import { ArrowLink, PageHero, SampleBadge, SponsorGrid, StatusMark, eventDates } from "@/components/blocks";
 import { ArrowRightOutlined } from "@/components/icons";
-import { club, getNotices, getPhotos, getSettings, splitEvents } from "@/content";
+import { club, getNotices, getPhotos, getSettings, getSocialPosts, splitEvents } from "@/content";
 import { eventStatus, formatDate } from "@/lib/dates";
 
 export const revalidate = 3600; // keeps upcoming/past correct as dates change
@@ -16,6 +17,7 @@ export default async function Home() {
   const allPhotos = await getPhotos();
   const notices = (await getNotices()).slice(0, 3);
   const settings = await getSettings();
+  const socialPosts = await getSocialPosts();
 
   const events = [...upcoming, ...past];
   const moreEvents = events.filter((e) => e.slug !== featured?.slug).slice(0, 3);
@@ -75,30 +77,26 @@ export default async function Home() {
 
   return (
     <>
-      <section className="home-hero" aria-label="Introduction">
-        <div className="home-hero-photo">
-          <Image src={heroPhoto?.src ?? club.heroImage} alt={heroPhoto?.alt ?? club.heroImageAlt} fill preload sizes="(max-width: 920px) 100vw, 68vw"
-            unoptimized={(heroPhoto?.src ?? club.heroImage).endsWith(".svg")} />
-        </div>
-        <div className="container home-hero-copy">
-          <p className="hero-name" lang="ne">{club.nepaliName}</p>
-          <Headline lines={["Sports and", "creativity", "in Gobaraiya"]} />
-          <p className="hero-lead">A club in Kanchanpur for youth and the community.</p>
-          <div className="actions">
-            <LinkButton href="/join" type="primary" size="large">Apply for membership</LinkButton>
-            <LinkButton href="/events" size="large" ghost>View events</LinkButton>
-          </div>
-          <p className="hero-note">{settings.registration}</p>
-        </div>
+      <PageHero
+        tall
+        photo={heroPhoto ?? { src: club.heroImage, alt: club.heroImageAlt }}
+        kicker={<span lang="ne">{club.nepaliName}</span>}
+        lines={["Sports and creativity", "in Gobaraiya"]}
+        lead="A club in Kanchanpur for youth and the community."
+        actions={<>
+          <LinkButton href="/join" type="primary" size="large">Apply for membership</LinkButton>
+          <LinkButton href="/events" size="large" ghost>View events</LinkButton>
+        </>}
+      >
         {featured && (
           <Link href={`/events/${featured.slug}`} className="hero-ticket">
-            <span>{status === "Past" ? "Latest event" : status === "Upcoming" ? "Next event" : status}</span>
+            <span>{status === "Past" ? "Latest event" : status === "Upcoming" ? "Next event" : status}:</span>
             <strong>{featured.title}</strong>
             <ArrowRightOutlined aria-hidden="true" />
           </Link>
         )}
-      </section>
-      <div className="dhaka" aria-hidden="true" />
+        <p className="hero-note">{settings.registration}</p>
+      </PageHero>
 
       <FocusAreas areas={areas} />
 
@@ -129,13 +127,15 @@ export default async function Home() {
         <section className="band" aria-labelledby="moments-heading">
           <div className="container">
             <div className="split-head" data-reveal="">
-              <h2 id="moments-heading" className="title-xl">Moments from <br />the club</h2>
+              <h2 id="moments-heading" className="title-xl">Moments from the club</h2>
               <p>Select a photo to see it full screen. <ArrowLink href="/gallery">Open the gallery</ArrowLink></p>
             </div>
             <Lightbox photos={preview} layout="preview" />
           </div>
         </section>
       )}
+
+      <SocialPosts posts={socialPosts} socials={settings.socials} />
 
       <section className="band band-soft" aria-labelledby="next-heading">
         <div className="container columns-2">
@@ -173,7 +173,7 @@ export default async function Home() {
       <section className="support" aria-labelledby="support-heading">
         <div className="container support-grid">
           <div data-reveal="">
-            <h2 id="support-heading" className="title-xl">Support our <br />next event</h2>
+            <h2 id="support-heading" className="title-xl">Support our next event</h2>
             <p>If you or your business would like to sponsor or help with a future event, talk to us.</p>
             <LinkButton href="/contact#support" size="large" type="primary">Talk to us about support</LinkButton>
           </div>
@@ -201,16 +201,6 @@ export default async function Home() {
               </li>
             ))}
           </ul>
-          <div className="follow">
-            <h3>Follow the club</h3>
-            {settings.socials.length > 0 ? (
-              <p className="social-row">
-                {settings.socials.map((s) => s.url
-                  ? <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
-                  : <span key={s.label}>{s.label} <SampleBadge /></span>)}
-              </p>
-            ) : <p>Our social media links will be added soon.</p>}
-          </div>
         </div>
       </section>
     </>

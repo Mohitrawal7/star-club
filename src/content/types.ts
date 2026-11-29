@@ -25,6 +25,10 @@ export type ClubEvent = {
 
 export type Notice = { slug: string; title: string; body: string[]; publishedAt: string; sample?: boolean };
 
+export type SocialPost = {
+  id: string; platform: string; caption: string; url?: string; postedOn: string; image?: string; sample?: boolean;
+};
+
 export type SiteSettings = {
   email?: string;
   phone?: string;

@@ -4,10 +4,10 @@ import { showSamples } from "@/lib/flags";
 import { todayInNepal } from "@/lib/dates";
 import { mediaUrl, supabaseConfigured } from "@/lib/supabase/env";
 import { publicClient } from "@/lib/supabase/public";
-import { club, events, bundledPhotos, realCommittee, realNotices, realSettings } from "./data";
-import { sampleCommittee, sampleNotices, sampleResults, sampleSettings } from "./samples";
+import { club, events, bundledPhotos, realCommittee, realNotices, realSettings, realSocialPosts } from "./data";
+import { sampleCommittee, sampleNotices, sampleResults, sampleSettings, sampleSocialPosts } from "./samples";
 import { toEvent, toSettings } from "./map";
-import type { ClubEvent, Notice, Photo, SiteSettings } from "./types";
+import type { ClubEvent, Notice, Photo, SiteSettings, SocialPost } from "./types";
 
 export { club } from "./data";
 
@@ -93,4 +93,26 @@ export async function getSettings(): Promise<SiteSettings> {
   const real = (await load()).settings;
   const empty = !real.email && !real.phone && !real.socials.length;
   return showSamples && empty ? { ...real, ...sampleSettings, membershipFormUrl: real.membershipFormUrl, isSample: true } : real;
+}
+
+/* Kept separate from the main content: if the social_posts table has not been added yet,
+   the rest of the website must still work. */
+const loadSocialPosts = cache(async (): Promise<SocialPost[]> => {
+  if (!supabaseConfigured) return realSocialPosts;
+  const { data, error } = await publicClient().from("social_posts").select("*")
+    .eq("status", "published").order("posted_on", { ascending: false }).order("created_at", { ascending: false }).limit(6);
+  if (error) {
+    // PGRST205 / 42P01: the table does not exist (supabase/002-social-posts.sql has not been run).
+    if (error.code === "PGRST205" || error.code === "42P01") return [];
+    throw new Error(`Could not load social posts: ${error.message}`);
+  }
+  return (data ?? []).map((p) => ({
+    id: p.id, platform: p.platform, caption: p.caption, url: p.post_url, postedOn: p.posted_on,
+    image: p.image_path ? mediaUrl(p.image_path) : undefined,
+  }));
+});
+
+export async function getSocialPosts() {
+  const posts = await loadSocialPosts();
+  return posts.length || !showSamples ? posts : sampleSocialPosts;
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SectionNav from "@/components/motion/SectionNav";
-import { Headline } from "@/components/blocks";
+import { PageHero } from "@/components/blocks";
+import { getPhotos } from "@/content";
 
 export const metadata: Metadata = { title: "Privacy", description: "How Star Club handles personal information and photos." };
 
@@ -21,15 +22,13 @@ const topics = [
   { id: "removal", title: "Corrections and removal", body: <p>To ask us to correct or remove your information or a photo, <Link href="/contact">contact the club</Link>.</p> },
 ];
 
-export default function Privacy() {
+export const revalidate = 3600;
+
+export default async function Privacy() {
+  const photos = await getPhotos();
   return (
     <>
-      <header className="hero-plain">
-        <div className="container">
-          <Headline lines={["Privacy notice"]} />
-          <p className="lead">How the club handles personal information and photos.</p>
-        </div>
-      </header>
+      <PageHero photo={photos[4 % (photos.length || 1)]} lines={["Privacy notice"]} lead="How the club handles personal information and photos." />
       <div className="progress" aria-hidden="true" />
       <div className="container doc">
         <SectionNav label="Privacy topics" items={topics.map(({ id, title }) => ({ id, label: title }))} />

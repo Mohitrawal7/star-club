@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Filtered from "@/components/motion/Filtered";
-import { ArrowLink, Headline, SampleBadge } from "@/components/blocks";
-import { getNotices } from "@/content";
+import { ArrowLink, PageHero, SampleBadge } from "@/components/blocks";
+import { getNotices, getPhotos } from "@/content";
 import { formatDate } from "@/lib/dates";
 
 export const revalidate = 3600;
@@ -10,14 +10,10 @@ export const metadata: Metadata = { title: "Notices", description: "Announcement
 
 export default async function Notices() {
   const [lead, ...rest] = await getNotices();
+  const photos = await getPhotos();
   return (
     <>
-      <header className="hero-notices">
-        <div className="container">
-          <Headline lines={["Notice board"]} />
-          <p className="lead">Announcements from Star Club.</p>
-        </div>
-      </header>
+      <PageHero photo={photos[5 % (photos.length || 1)]} lines={["Notice board"]} lead="Announcements from Star Club." />
       <div className="band">
         <div className="container">
           {lead ? (

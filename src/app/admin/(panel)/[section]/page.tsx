@@ -13,6 +13,9 @@ export default async function List({ params }: PageProps<"/admin/[section]">) {
   if (key === "settings") redirect("/admin/settings/1");
   const section = sections[key];
   const { data, error } = await supabase.from(section.table).select("*").order(section.order.column, { ascending: section.order.ascending });
+  if (key === "social" && (error?.code === "PGRST205" || error?.code === "42P01")) {
+    return <><h1>{section.label}</h1><p>One setup step is needed first: in Supabase, open the SQL Editor and run <code>supabase/002-social-posts.sql</code> once. Then reload this page.</p></>;
+  }
   if (error) throw new Error(error.message);
   return (
     <>
@@ -23,13 +26,14 @@ export default async function List({ params }: PageProps<"/admin/[section]">) {
       </div>
       {data.length ? (
         <AdminList label={section.label} rows={data.map((row) => {
-          const date: string | undefined = row.start_date ?? row.published_at;
+          const date: string | undefined = row.start_date ?? row.published_at ?? row.posted_on;
           return {
             id: String(row.id),
             href: `/admin/${key}/${row.id}`,
             title: String(row[section.titleField]),
             detail: date ? formatDate(date) : undefined,
-            thumb: key === "photos" && row.storage_path ? mediaUrl(row.storage_path) : undefined,
+            thumb: key === "photos" && row.storage_path ? mediaUrl(row.storage_path)
+              : key === "social" && row.image_path ? mediaUrl(row.image_path) : undefined,
             status: section.hasStatus ? (row.status === "published" ? "published" as const : "draft" as const) : undefined,
           };
         })} />

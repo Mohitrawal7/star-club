@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import LinkButton from "@/components/LinkButton";
 import SectionNav from "@/components/motion/SectionNav";
-import { ArrowLink, Headline, SampleBadge } from "@/components/blocks";
+import { ArrowLink, PageHero, SampleBadge } from "@/components/blocks";
 import { club, getCommittee, getPhotos, getSettings } from "@/content";
 
 export const metadata: Metadata = { title: "About", description: "Who Star Club is, what it focuses on, and its working committee." };
@@ -13,25 +12,18 @@ export default async function About() {
   const committee = await getCommittee();
   const { registration } = await getSettings();
   const photos = await getPhotos();
-  const photo = photos[2] ?? photos[0];
+  const photo = photos[2 % (photos.length || 1)];
   return (
     <>
-      <header className="hero-about">
-        <span className="hero-about-script" lang="ne" aria-hidden="true">{club.nepaliName}</span>
-        <div className="container">
-          <Headline lines={["A club from", "Gobaraiya"]} />
-          <p className="lead">Star Club is based in {club.location}. Our focus for the first year is sports and creative activities.</p>
-          <div className="actions">
-            <LinkButton href="/join" type="primary" size="large">Apply for membership</LinkButton>
-            <LinkButton href="/events" size="large" ghost>See our events</LinkButton>
-          </div>
-        </div>
-      </header>
-      {photo && (
-        <figure className="overlap container">
-          <div data-reveal="clip"><div><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 1140px) 100vw, 1108px" className="drift" /></div></div>
-        </figure>
-      )}
+      <PageHero
+        photo={photo}
+        lines={["About Star Club"]}
+        lead={`Star Club is based in ${club.location}. Our focus for the first year is sports and creative activities.`}
+        actions={<>
+          <LinkButton href="/join" type="primary" size="large">Apply for membership</LinkButton>
+          <LinkButton href="/events" size="large" ghost>See our events</LinkButton>
+        </>}
+      />
       <SectionNav label="On this page" items={[{ id: "focus", label: "Our focus" }, { id: "registration", label: "Registration" }, { id: "committee", label: "Working committee" }]} />
 
       <section id="focus" className="band" aria-labelledby="focus-title">
