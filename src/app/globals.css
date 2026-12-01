@@ -490,3 +490,11 @@ html body .ant-input-textarea-show-count::after {
   .admin-counts { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 .admin .admin-menu :is(a,summary):focus-visible, .admin-drawer .admin-menu :is(a,summary):focus-visible { outline:3px solid var(--ink); outline-offset:-3px; }
+
+/* Feedback while an admin page is on its way */
+.admin-loading p { color:var(--muted); font-weight:700; }
+.admin-pending { flex:none; width:14px; height:14px; margin-left:auto; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; visibility:hidden; }
+.ant-btn .admin-pending { display:inline-block; margin-left:8px; vertical-align:-2px; }
+.admin-pending.is-on { visibility:visible; animation:admin-spin .7s linear infinite; }
+@keyframes admin-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .admin-pending.is-on { animation:none; } }

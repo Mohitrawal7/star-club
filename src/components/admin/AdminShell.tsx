@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Drawer } from "antd";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -10,6 +10,12 @@ const groups = [
   { title: "People and partners", links: [["committee", "Working committee"], ["sponsors", "Sponsors"]] },
   { title: "Website", links: [["settings", "Contacts and settings"]] },
 ];
+
+/** Marks the pressed link until its page starts to appear. */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return <span className={pending ? "admin-pending is-on" : "admin-pending"} aria-hidden="true" />;
+}
 
 type Props = { name: string; signOut: () => Promise<void>; children: React.ReactNode };
 
@@ -31,7 +37,7 @@ export default function AdminShell({ name, signOut, children }: Props) {
   const menu = (label: string) => {
     const item = (href: string, text: string, current: boolean) => (
       <li key={href}>
-        <Link href={href} aria-current={current ? "page" : undefined} onClick={close}>{text}</Link>
+        <Link href={href} aria-current={current ? "page" : undefined} onClick={close}>{text}<Pending /></Link>
       </li>
     );
     const inside = (key: string) => path === `/admin/${key}` || path.startsWith(`/admin/${key}/`) || path.startsWith(`/admin/preview/${key}/`);

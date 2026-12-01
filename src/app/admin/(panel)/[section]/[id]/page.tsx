@@ -17,16 +17,21 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/[
 
   let record: Record<string, unknown> =
     key === "notices" ? { published_at: todayInNepal() } : key === "social" ? { posted_on: todayInNepal() } : {};
-  if (!isNew) {
-    const { data } = await supabase.from(section.table).select("*").eq("id", id).maybeSingle();
-    if (!data) notFound();
-    record = data;
-  }
-  const [events, sponsors, links] = await Promise.all([
+  // Ask for everything at once instead of one after another.
+  const [saved, events, sponsors, links] = await Promise.all([
+    isNew ? null : supabase.from(section.table).select("*").eq("id", id).maybeSingle(),
     supabase.from("events").select("id, title").order("start_date", { ascending: false }),
     supabase.from("sponsors").select("id, name, status").order("name"),
     key === "events" && !isNew ? supabase.from("event_sponsors").select("sponsor_id").eq("event_id", id) : null,
   ]);
+  if (saved) {
+    if (saved.error) throw new Error(saved.error.message);
+    if (!saved.data) notFound();
+    record = saved.data;
+  }
+  // Showing an empty list here could remove sponsors or the event link on the next save.
+  const failed = events.error ?? sponsors.error ?? links?.error;
+  if (failed) throw new Error(failed.message);
   const image = section.fields.find((f) => f.type === "image");
   const path = image ? (record[image.name] as string | undefined) : undefined;
 
