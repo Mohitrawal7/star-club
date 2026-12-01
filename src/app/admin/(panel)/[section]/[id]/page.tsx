@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import PageHeader from "@/components/admin/PageHeader";
 import RecordForm from "@/components/admin/RecordForm";
 import { requireAdmin } from "@/lib/admin/auth";
 import { sections } from "@/lib/admin/sections";
@@ -15,24 +15,33 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/[
   const isNew = id === "new" && key !== "settings";
   if (!isNew && !(key === "settings" ? id === "1" : isUuid(id))) notFound();
 
-  let record: Record<string, unknown> = key === "notices" ? { published_at: todayInNepal() } : {};
-  if (!isNew) {
-    const { data } = await supabase.from(section.table).select("*").eq("id", id).maybeSingle();
-    if (!data) notFound();
-    record = data;
-  }
-  const [events, sponsors, links] = await Promise.all([
+  let record: Record<string, unknown> =
+    key === "notices" ? { published_at: todayInNepal() } : key === "social" ? { posted_on: todayInNepal() } : {};
+  // Ask for everything at once instead of one after another.
+  const [saved, events, sponsors, links] = await Promise.all([
+    isNew ? null : supabase.from(section.table).select("*").eq("id", id).maybeSingle(),
     supabase.from("events").select("id, title").order("start_date", { ascending: false }),
     supabase.from("sponsors").select("id, name, status").order("name"),
     key === "events" && !isNew ? supabase.from("event_sponsors").select("sponsor_id").eq("event_id", id) : null,
   ]);
+  if (saved) {
+    if (saved.error) throw new Error(saved.error.message);
+    if (!saved.data) notFound();
+    record = saved.data;
+  }
+  // Showing an empty list here could remove sponsors or the event link on the next save.
+  const failed = events.error ?? sponsors.error ?? links?.error;
+  if (failed) throw new Error(failed.message);
   const image = section.fields.find((f) => f.type === "image");
   const path = image ? (record[image.name] as string | undefined) : undefined;
 
   return (
     <>
-      <p><Link href={key === "settings" ? "/admin" : `/admin/${key}`}>Back</Link></p>
-      <h1>{key === "settings" ? section.label : `${isNew ? "Add" : "Edit"} ${section.singular}`}</h1>
+      <PageHeader
+        title={key === "settings" ? section.label : `${isNew ? "Add" : "Edit"} ${section.singular}`}
+        back={key === "settings" ? undefined : { href: `/admin/${key}`, label: section.label.toLowerCase() }}
+        intro={<>{section.intro} <a href={section.publicPath} target="_blank" rel="noopener noreferrer">See it on the website (new tab)</a></>}
+        warnings={section.warnings} tips={section.tips} />
       <RecordForm
         key={id}
         sectionKey={key} section={section} id={isNew ? null : id} record={record}

@@ -12,7 +12,7 @@ export default function PasswordForm() {
       {state.ok && <Alert type="success" showIcon title={state.ok} />}
       <label>New password (12 characters or more)<Input.Password name="password" autoComplete="new-password" required minLength={12} /></label>
       <label>Repeat new password<Input.Password name="confirm" autoComplete="new-password" required minLength={12} /></label>
-      <Button type="primary" htmlType="submit" loading={pending}>Change password</Button>
+      <Button type="primary" htmlType="submit" disabled={pending}>{pending ? "Changing…" : "Change password"}</Button>
     </form>
   );
 }

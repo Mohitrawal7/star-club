@@ -13,7 +13,7 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
           colorTextHeading: "#0C3441",
           fontFamily: "'Inter Variable', 'Noto Sans Devanagari', system-ui, sans-serif",
           fontSize: 16,
-          borderRadius: 8,
+          borderRadius: 3,
           controlHeight: 40,
           controlHeightLG: 48,
         },

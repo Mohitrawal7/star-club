@@ -1,12 +1,14 @@
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import type { Metadata } from "next";
-import Link from "next/link";
 import "@fontsource-variable/inter";
 import "@fontsource/noto-sans-devanagari/400.css";
 import "@fontsource/noto-sans-devanagari/600.css";
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 import "./globals.css";
+import PageTransition from "@/components/motion/PageTransition";
+import RevealController from "@/components/motion/RevealController";
+import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import ThemeProvider from "@/components/ThemeProvider";
 import { club, getSettings } from "@/content";
@@ -22,26 +24,20 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { registration } = await getSettings();
+  const settings = await getSettings();
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <AntdRegistry>
           <ThemeProvider>
-            <a href="#main" className="skip-link">Skip to content</a>
+            <HideOnAdmin><a href="#main" className="skip-link">Skip to content</a></HideOnAdmin>
             {showSamples && (
-              <HideOnAdmin><p className="sample-banner">Preview: items marked “Sample”, including placeholder photos, are not real.</p></HideOnAdmin>
+              <HideOnAdmin><p className="sample-banner">Preview: items marked “Sample” are not real.</p></HideOnAdmin>
             )}
             <SiteHeader />
-            <main id="main">{children}</main>
-            <HideOnAdmin><footer className="footer">
-              <div className="container">
-                <p className="wordmark">STAR CLUB <span lang="ne">{club.nepaliName}</span></p>
-                <p>{club.location}</p>
-                <p>{registration}</p>
-                <p><Link href="/contact">Contact</Link> · <Link href="/privacy">Privacy</Link></p>
-              </div>
-            </footer></HideOnAdmin>
+            <main id="main"><PageTransition>{children}</PageTransition></main>
+            <RevealController />
+            <HideOnAdmin><SiteFooter settings={settings} /></HideOnAdmin>
           </ThemeProvider>
         </AntdRegistry>
       </body>

@@ -4,17 +4,17 @@ import { showSamples } from "@/lib/flags";
 import { todayInNepal } from "@/lib/dates";
 import { mediaUrl, supabaseConfigured } from "@/lib/supabase/env";
 import { publicClient } from "@/lib/supabase/public";
-import { club, events, realCommittee, realNotices, realPhotos, realSettings } from "./data";
-import { sampleCommittee, sampleNotices, samplePhotos, sampleResults, sampleSettings } from "./samples";
+import { club, events, bundledPhotos, realCommittee, realNotices, realSettings, realSocialPosts } from "./data";
+import { sampleCommittee, sampleNotices, sampleResults, sampleSettings, sampleSocialPosts } from "./samples";
 import { toEvent, toSettings } from "./map";
-import type { ClubEvent, Notice, Photo, SiteSettings } from "./types";
+import type { ClubEvent, Notice, Photo, SiteSettings, SocialPost } from "./types";
 
 export { club } from "./data";
 
 type Content = { events: ClubEvent[]; notices: Notice[]; photos: Photo[]; committee: string[]; settings: SiteSettings };
 
 const localContent: Content = {
-  events, notices: realNotices, photos: realPhotos, committee: realCommittee,
+  events, notices: realNotices, photos: bundledPhotos, committee: realCommittee,
   settings: { ...realSettings, registration: club.registration },
 };
 
@@ -40,10 +40,13 @@ async function databaseContent(): Promise<Content> {
       slug: n.slug, title: n.title, publishedAt: n.published_at,
       body: String(n.body).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
     })),
-    photos: (ph.data ?? []).map((p) => ({
-      id: p.id, src: mediaUrl(p.storage_path), alt: p.alt_text,
-      eventSlug: p.event_id ? slugs.get(p.event_id) : undefined,
-    })),
+    // Until the admins publish photos, show the bundled ones, but only for events that are still published.
+    photos: ph.data?.length
+      ? ph.data.map((p) => ({
+          id: p.id, src: mediaUrl(p.storage_path), alt: p.alt_text,
+          eventSlug: p.event_id ? slugs.get(p.event_id) : undefined,
+        }))
+      : bundledPhotos.filter((p) => eventRows.some((e) => e.slug === p.eventSlug)),
     committee: (co.data ?? []).map((c) => c.name),
     settings: toSettings(se.data!, club.location),
   };
@@ -72,8 +75,7 @@ export async function splitEvents() {
 }
 
 export async function getPhotos(eventSlug?: string) {
-  const real = (await load()).photos;
-  const photos = real.length || !showSamples ? real : samplePhotos;
+  const { photos } = await load();
   return eventSlug ? photos.filter((p) => p.eventSlug === eventSlug) : photos;
 }
 
@@ -91,4 +93,26 @@ export async function getSettings(): Promise<SiteSettings> {
   const real = (await load()).settings;
   const empty = !real.email && !real.phone && !real.socials.length;
   return showSamples && empty ? { ...real, ...sampleSettings, membershipFormUrl: real.membershipFormUrl, isSample: true } : real;
+}
+
+/* Kept separate from the main content: if the social_posts table has not been added yet,
+   the rest of the website must still work. */
+const loadSocialPosts = cache(async (): Promise<SocialPost[]> => {
+  if (!supabaseConfigured) return realSocialPosts;
+  const { data, error } = await publicClient().from("social_posts").select("*")
+    .eq("status", "published").order("posted_on", { ascending: false }).order("created_at", { ascending: false }).limit(6);
+  if (error) {
+    // PGRST205 / 42P01: the table does not exist (supabase/002-social-posts.sql has not been run).
+    if (error.code === "PGRST205" || error.code === "42P01") return [];
+    throw new Error(`Could not load social posts: ${error.message}`);
+  }
+  return (data ?? []).map((p) => ({
+    id: p.id, platform: p.platform, caption: p.caption, url: p.post_url, postedOn: p.posted_on,
+    image: p.image_path ? mediaUrl(p.image_path) : undefined,
+  }));
+});
+
+export async function getSocialPosts() {
+  const posts = await loadSocialPosts();
+  return posts.length || !showSamples ? posts : sampleSocialPosts;
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LinkButton from "@/components/LinkButton";
-import { PageIntro, PhotoGrid, SampleBadge, Section, SponsorGrid, eventDates } from "@/components/blocks";
-import { getEvent, getEvents, getPhotos } from "@/content";
+import Lightbox from "@/components/motion/Lightbox";
+import SectionNav from "@/components/motion/SectionNav";
+import { ArrowLink, PageHero, SampleBadge, SponsorGrid, StatusMark, eventDates } from "@/components/blocks";
+import { club, getEvent, getEvents, getPhotos } from "@/content";
 import { todayInNepal } from "@/lib/dates";
 
 export const revalidate = 3600;
@@ -18,38 +20,92 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
   if (!event) notFound();
 
   const photos = await getPhotos(event.slug);
+  const image = photos[0]?.src ?? (event.category === "Creative" ? "/creative-art.svg" : club.heroImage);
   const today = todayInNepal();
   const open = event.registrationUrl && event.endDate >= today &&
     (!event.registrationDeadline || event.registrationDeadline >= today);
-  const facts = [
-    { label: "Date", value: eventDates(event) },
-    { label: "Venue", value: event.venue },
-    { label: "Organizer", value: event.organizer },
-    ...event.facts,
+  const nav = [
+    { id: "details", label: "Details" },
+    ...(event.results ? [{ id: "results", label: "Results" }] : []),
+    ...(photos.length ? [{ id: "photos", label: "Photos" }] : []),
+    ...(event.sponsors.length ? [{ id: "sponsors", label: "Sponsors" }] : []),
   ];
 
   return (
     <>
-      <PageIntro title={event.title}>{event.summary}</PageIntro>
-      <Section title="Event details">
-        <dl className="facts prose">{facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
-        {open && <LinkButton href={event.registrationUrl!} type="primary">Register for this event</LinkButton>}
-      </Section>
-      {event.description && <Section title="About the event"><p className="prose preline">{event.description}</p></Section>}
-      {event.format && <Section title="Format" tone="soft"><p className="prose">{event.format}</p></Section>}
+      <PageHero
+        morph={`event-${event.slug}`}
+        photo={{ src: image, alt: photos[0]?.alt ?? "" }}
+        kicker={<p className="event-row-tags"><StatusMark event={event} /> <span>{event.category}</span></p>}
+        lines={[event.title]}
+        lead={event.summary}
+        actions={<>
+          {open
+            ? <LinkButton href={event.registrationUrl!} type="primary" size="large">Register for this event</LinkButton>
+            : photos.length > 0 && <LinkButton href="#photos" type="primary" size="large">See photos</LinkButton>}
+          <LinkButton href="#details" size="large" ghost>Event details</LinkButton>
+        </>}
+      />
+      <dl className="fact-strip">
+        <div><dt>Date</dt><dd>{eventDates(event)}</dd></div>
+        <div><dt>Venue</dt><dd>{event.venue}</dd></div>
+        <div><dt>Organizer</dt><dd>{event.organizer}</dd></div>
+      </dl>
+      <div className="progress" aria-hidden="true" />
+      {nav.length > 1 && <SectionNav label="Event sections" items={nav} />}
+
+      <section id="details" className="band" aria-labelledby="details-title">
+        <div className="container columns-2">
+          <div data-reveal="">
+            <h2 id="details-title" className="title-xl">The event</h2>
+            {event.description && <p className="preline lead">{event.description}</p>}
+            {event.format && <><h3>Format</h3><p className="preline lead">{event.format}</p></>}
+            {!event.description && !event.format && <p className="lead">{event.summary}</p>}
+          </div>
+          {event.facts.length > 0 && (
+            <dl className="big-facts" data-reveal="">
+              {event.facts.map((f, i) => <div key={`${f.label}-${i}`}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+            </dl>
+          )}
+        </div>
+      </section>
+
       {event.results && (
-        <Section title="Results">
-          {event.results.sample && <p><SampleBadge /> These results are placeholders, not the real outcome.</p>}
-          <dl className="facts prose">{event.results.items.map((r, i) => <div key={`${r.label}-${i}`}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>
-        </Section>
+        <section id="results" className="band band-soft" aria-labelledby="results-title">
+          <div className="container">
+            <h2 id="results-title" className="title-lg" data-reveal="">Results</h2>
+            {event.results.sample && <p><SampleBadge /> These results are placeholders, not the real outcome.</p>}
+            <dl className="results">
+              {event.results.items.map((r, i) => (
+                <div key={`${r.label}-${i}`} data-reveal="" style={{ "--i": i % 3 } as React.CSSProperties}><dt>{r.label}</dt><dd>{r.value}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </section>
       )}
-      {photos.length > 0 && <Section title="Photos"><PhotoGrid photos={photos} /></Section>}
+
+      {photos.length > 0 && (
+        <section id="photos" className="band band-ink" aria-labelledby="photos-title">
+          <div className="container">
+            <h2 id="photos-title" className="title-xl" data-reveal="">Photos</h2>
+            <Lightbox photos={photos} />
+          </div>
+        </section>
+      )}
+
       {event.sponsors.length > 0 && (
-        <Section title="Sponsors of this event" tone="soft">
-          <SponsorGrid sponsors={event.sponsors} />
-          {event.sponsorNote && <p style={{ marginTop: 16 }}>{event.sponsorNote}</p>}
-        </Section>
+        <section id="sponsors" className="support" aria-labelledby="sponsors-title">
+          <div className="container support-grid">
+            <div data-reveal="">
+              <h2 id="sponsors-title" className="title-lg">Sponsors of this event</h2>
+              {event.sponsorNote && <p>{event.sponsorNote}</p>}
+              <LinkButton href="/contact#support" type="primary">Talk to us about support</LinkButton>
+            </div>
+            <div data-reveal=""><SponsorGrid sponsors={event.sponsors} /></div>
+          </div>
+        </section>
       )}
+      <div className="band"><div className="container"><ArrowLink href="/events">All events</ArrowLink></div></div>
     </>
   );
 }
