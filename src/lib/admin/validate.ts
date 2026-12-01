@@ -1,4 +1,4 @@
-import type { Field, Section } from "./sections";
+import { otherPosition, type Field, type Section } from "./sections";
 
 export const slugify = (text: string) =>
   text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100).replace(/-+$/, "");
@@ -32,6 +32,10 @@ export function validate(section: Section, form: FormData) {
   for (const field of section.fields) {
     if (field.type === "image" || field.type === "sponsors") continue;
     let v = String(form.get(field.name) ?? "").replace(/\r\n/g, "\n").trim();
+    if (field.type === "position" && v === otherPosition) {
+      v = String(form.get(`${field.name}_other`) ?? "").trim();
+      if (!v) return { error: `${field.label}: type the position, or choose one from the list.` };
+    }
     if (field.type === "slug" && !v) v = slugify(String(form.get("title") ?? "")) || `item-${Date.now()}`;
     if (!v) {
       if (field.required) return { error: `${field.label}: this is required.` };

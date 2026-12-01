@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/admin/PageHeader";
 import RecordForm from "@/components/admin/RecordForm";
+import DatabaseUpdateNeeded from "@/components/admin/DatabaseUpdateNeeded";
+import { committeeColumnsMissing } from "@/lib/admin/schema";
 import { requireAdmin } from "@/lib/admin/auth";
 import { sections } from "@/lib/admin/sections";
 import { isUuid } from "@/lib/admin/validate";
@@ -32,6 +34,7 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/[
   // Showing an empty list here could remove sponsors or the event link on the next save.
   const failed = events.error ?? sponsors.error ?? links?.error;
   if (failed) throw new Error(failed.message);
+  const needsUpdate = key === "committee" && await committeeColumnsMissing(supabase);
   const image = section.fields.find((f) => f.type === "image");
   const path = image ? (record[image.name] as string | undefined) : undefined;
 
@@ -42,6 +45,7 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/[
         back={key === "settings" ? undefined : { href: `/admin/${key}`, label: section.label.toLowerCase() }}
         intro={<>{section.intro} <a href={section.publicPath} target="_blank" rel="noopener noreferrer">See it on the website (new tab)</a></>}
         warnings={section.warnings} tips={section.tips} />
+      {needsUpdate && <DatabaseUpdateNeeded />}
       <RecordForm
         key={id}
         sectionKey={key} section={section} id={isNew ? null : id} record={record}
@@ -49,7 +53,7 @@ export default async function Edit({ params, searchParams }: PageProps<"/admin/[
         sponsors={(sponsors.data ?? []).map((s) => ({ id: s.id, label: s.status === "draft" ? `${s.name} (draft)` : s.name }))}
         chosenSponsors={(links?.data ?? []).map((l) => l.sponsor_id)}
         imageUrl={path ? mediaUrl(path) : undefined}
-        saved={(await searchParams).saved === "1"}
+        sponsorProblem={(await searchParams).problem === "sponsors"}
       />
     </>
   );

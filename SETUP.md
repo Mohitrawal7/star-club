@@ -11,6 +11,8 @@ Do the steps in this order. Dashboard menu names may differ slightly.
 
 4. In a new query, copy all of `supabase/002-social-posts.sql` and click **Run** (once). This adds the social posts section. If you already ran `setup.sql` earlier, do only this step. The rest of the website works without it.
 
+5. In a new query, copy all of `supabase/003-committee-positions-photos.sql` and click **Run**. This adds committee positions and photos. It keeps existing names. Until it is run, the website still works, but saving a committee member shows a message asking for this step.
+
 Never run anything in `supabase/tests/` on Supabase.
 
 ## 2. Block public sign-up
@@ -68,4 +70,4 @@ and run `add-admin.sql` again. Website content is not affected. Keep two-step ve
 The free plan has no automatic backups. Weekly, export the database and download the `media` files to private club storage.
 
 ## For the club's admins
-After signing in at `/admin`, start from **Home**. On a phone, press **Menu** to move between sections. **Help guide** has step-by-step instructions for everyday tasks and common problems. No code changes are needed for events, notices, photos, social posts, committee names, sponsors or contact details.
+After signing in at `/admin`, start from **Home**. On a phone, press **Menu** to move between sections. **Help guide** has step-by-step instructions for everyday tasks and common problems. No code changes are needed for events, notices, photos, social posts, committee members (name, position and photo), sponsors or contact details.

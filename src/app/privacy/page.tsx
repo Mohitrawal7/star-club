@@ -17,7 +17,7 @@ const topics = [
       </>
     ),
   },
-  { id: "photos", title: "Photos and names", body: <p>Committee names are listed only with each person’s agreement. Photos of identifiable children need a parent or guardian’s consent.</p> },
+  { id: "photos", title: "Photos and names", body: <p>Committee names, positions and photos are listed only with each person’s agreement. Photos of identifiable children need a parent or guardian’s consent.</p> },
   { id: "visits", title: "Website visits", body: <p>We have not added advertising or analytics trackers. Our hosting provider may keep technical logs, such as IP addresses, to run and protect the website.</p> },
   { id: "removal", title: "Corrections and removal", body: <p>To ask us to correct or remove your information or a photo, <Link href="/contact">contact the club</Link>.</p> },
 ];

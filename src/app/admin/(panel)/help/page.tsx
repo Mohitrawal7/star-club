@@ -46,7 +46,9 @@ const guides: { title: string; steps: React.ReactNode[] }[] = [
   ] },
   { title: "Add committee member", steps: [
     "Ask the person to agree to their name being shown.",
-    <>Open <Link href="/admin/committee/new">Add committee member</Link>, enter the full name and press Publish.</>,
+    <>Open <Link href="/admin/committee/new">Add committee member</Link>, enter the full name and choose the position (use “Another position…” to type a different one). Adding a photo is optional. Press Publish.</>,
+    <>To change a position or photo, open the person under <Link href="/admin/committee">Working committee</Link>. To go back to the silhouette, tick “Remove the current picture when I save”.</>,
+    "After saving, you return to the list with a message.",
   ] },
 ];
 
@@ -54,7 +56,7 @@ const problems = [
   { q: "I do not see my change on the website.", a: "Check that it says Published, not Draft. Then refresh the website page. A photo or sponsor linked to a draft event stays hidden until the event is published." },
   { q: "My photo will not upload.", a: "Use a JPEG, PNG or WebP file of 5 MB or less. Phone formats such as HEIC need to be converted to JPEG first. Check your internet connection and try again." },
   { q: "I published something by mistake.", a: "Open it and press “Unpublish and save as draft”. It leaves the website without being deleted. People may already have seen or copied it." },
-  { q: "Someone asks to have their photo or name removed.", a: "For a name, unpublish or delete it. For a photo, delete it: unpublishing hides it from the website, but its direct file link still works. Even after deleting, saved copies may remain for a while or be held by other people. Photos that came with the website cannot be removed here; ask the person who maintains the website." },
+  { q: "Someone asks to have their photo or name removed.", a: "For a committee member, unpublish or delete them; you can also remove only their photo. Unpublishing does not disable a photo’s direct file link, but removing the photo or deleting the member deletes the file. For a photo, delete it: unpublishing hides it from the website, but its direct file link still works. Even after deleting, saved copies may remain for a while or be held by other people. Photos that came with the website cannot be removed here; ask the person who maintains the website." },
   { q: "It says my session has ended.", a: "Keep this tab open. Sign in again in a new tab, then come back and press the button again." },
   { q: "I forgot my password.", a: "There is no reset email. Ask the person who set up the website to create your account again." },
 ];

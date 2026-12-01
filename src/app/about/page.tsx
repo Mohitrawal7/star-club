@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import MemberPhoto from "@/components/MemberPhoto";
 import LinkButton from "@/components/LinkButton";
 import SectionNav from "@/components/motion/SectionNav";
 import { ArrowLink, PageHero, SampleBadge } from "@/components/blocks";
@@ -54,13 +55,17 @@ export default async function About() {
       <section id="committee" className="band band-ink" aria-labelledby="committee-title">
         <div className="container">
           <h2 id="committee-title" className="title-xl" data-reveal="">Working committee</h2>
-          {committee.names.length ? (
+          {committee.members.length ? (
             <>
               {committee.sample && <p><SampleBadge /> These are placeholders, not real people.</p>}
               <ul className="people">
-                {committee.names.map((name, i) => (
-                  <li key={`${name}-${i}`} data-reveal="" style={{ "--i": i % 3 } as React.CSSProperties}>
-                    <span aria-hidden="true">{Array.from(name)[0]}</span>{name}
+                {committee.members.map((member, i) => (
+                  <li key={`${member.name}-${i}`} data-reveal="" style={{ "--i": i % 3 } as React.CSSProperties}>
+                    <MemberPhoto src={member.photo} name={member.name} />
+                    <div>
+                      <h3>{member.name}</h3>
+                      <p>{member.position ?? "Position not assigned"}</p>
+                    </div>
                   </li>
                 ))}
               </ul>

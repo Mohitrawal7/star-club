@@ -1,7 +1,7 @@
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "textarea" | "date" | "url" | "email" | "phone" | "number" | "select" | "slug" | "image" | "event" | "sponsors";
+  type: "text" | "textarea" | "date" | "url" | "email" | "phone" | "number" | "select" | "slug" | "image" | "event" | "sponsors" | "position";
   required?: boolean;
   max?: number;
   options?: string[];
@@ -9,7 +9,15 @@ export type Field = {
   example?: string;
   /** Rarely needed. Kept under "Extra options" so the form stays short. */
   advanced?: boolean;
+  /** For images of people: the admin must confirm this before uploading a new one. */
+  consent?: string;
+  /** For images: shown when there is no picture. */
+  fallback?: string;
 };
+
+/** Offered in the position list. "Another position" lets the admin type any other title. */
+export const committeePositions = ["President", "Vice President", "Secretary", "Joint Secretary", "Treasurer", "Member"];
+export const otherPosition = "__other";
 
 export type Section = {
   table: string;
@@ -105,10 +113,15 @@ export const sections: Record<string, Section> = {
   committee: {
     table: "committee_members", label: "Working committee", singular: "committee member", titleField: "name",
     order: { column: "sort_order", ascending: true }, hasStatus: true,
-    intro: "Names of the working committee, shown on the About page.",
+    intro: "Names, positions and photos of the working committee, shown on the About page.",
     publicPath: "/about",
-    warnings: ["Publish a name only if that person has agreed."],
-    fields: [{ name: "name", label: "Full name", type: "text", required: true, max: 120 }, sortOrder],
+    warnings: ["Publish a name or photo only if that person has agreed.", "Anyone who has a photo’s direct file link can open it, even while the member is a draft."],
+    fields: [
+      { name: "name", label: "Full name", type: "text", required: true, max: 120 },
+      { name: "position_title", label: "Position", type: "position", options: committeePositions, max: 80, help: "Until you choose one, the website shows “Position not assigned”." },
+      { name: "photo_path", label: "Profile photo", type: "image", fallback: "/images/default-member.svg", consent: "This person has agreed to their photo being shown (for a child, a parent or guardian has agreed).", help: "JPEG, PNG or WebP, up to 5 MB. The face should be near the middle. Without a photo, the website shows a plain silhouette." },
+      sortOrder,
+    ],
   },
   sponsors: {
     table: "sponsors", label: "Sponsors", singular: "sponsor", titleField: "name",

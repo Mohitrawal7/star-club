@@ -24,7 +24,7 @@ export const sampleSocialPosts: SocialPost[] = ["Facebook", "Instagram", "Facebo
   caption: "Sample post. Your real caption will appear here. It is not something the club has posted.",
 }));
 
-export const sampleCommittee = ["Member name 1", "Member name 2", "Member name 3", "Member name 4"];
+export const sampleCommittee = [1, 2, 3, 4].map((n) => ({ name: `Member name ${n}`, position: undefined, photo: undefined }));
 
 export const sampleSettings: SiteSettings = {
   email: "club@example.com",

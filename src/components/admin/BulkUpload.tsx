@@ -2,21 +2,26 @@
 
 import { Alert, Button, Input } from "antd";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { saveRecord } from "@/lib/admin/actions";
 import { shrinkImage } from "./shrinkImage";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
 export default function BulkUpload({ events }: { events: { id: string; label: string }[] }) {
+  const router = useRouter();
+  const sending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [chosen, setChosen] = useState(0);
   const [progress, setProgress] = useState("");
-  const [summary, setSummary] = useState<{ ok: boolean; text: string }>();
+  const [summary, setSummary] = useState<{ text: string }>();
   const [log, setLog] = useState<{ ok: boolean; text: string }[]>([]);
-  useUnsavedWarning(busy);
+  useUnsavedWarning(busy && progress !== "");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
     const element = e.currentTarget;
     const form = new FormData(element, (e.nativeEvent as SubmitEvent).submitter);
     const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
@@ -42,12 +47,18 @@ export default function BulkUpload({ events }: { events: { id: string; label: st
       }
     }
     const done = files.length - failures;
-    setSummary(failures
-      ? { ok: false, text: `${done} of ${files.length} uploaded. For a retry, choose only the files that failed, so you do not get copies.` }
-      : { ok: true, text: `All ${done} photos uploaded ${form.get("status") === "published" ? "and published" : "as drafts"}.` });
+    if (!failures) {
+      // Everything saved: go to the list. The buttons stay off while it opens.
+      setProgress("");
+      router.replace(`/admin/photos?added=${done}&as=${form.get("status") === "published" ? "published" : "draft"}`);
+      return;
+    }
+    // Something failed: stay here and say which files.
+    setSummary({ text: `${done} of ${files.length} uploaded. For a retry, choose only the files that failed, so you do not get copies.` });
     element.reset();
     setChosen(0);
     setProgress("");
+    sending.current = false;
     setBusy(false);
   }
 
@@ -69,7 +80,7 @@ export default function BulkUpload({ events }: { events: { id: string; label: st
       </div>
       <div aria-live="polite" className="admin-form">
         {progress && <p>{progress}</p>}
-        {summary && <Alert type={summary.ok ? "success" : "warning"} showIcon title={summary.text} description={<Link href="/admin/photos">See your photos</Link>} />}
+        {summary && <Alert type="warning" showIcon title={summary.text} description={<Link href="/admin/photos">See your photos</Link>} />}
         {log.map((l, i) => <Alert key={i} type={l.ok ? "success" : "error"} title={l.text} />)}
       </div>
     </form>

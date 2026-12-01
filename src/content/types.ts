@@ -1,6 +1,8 @@
 // Shapes mirror the planned Supabase tables, so pages will not change when the database arrives.
 export type Photo = { id: string; src: string; alt: string; eventSlug?: string; sample?: boolean };
 
+export type CommitteeMember = { name: string; position?: string; photo?: string };
+
 export type Sponsor = { name: string; logoSrc?: string; websiteUrl?: string; sample?: boolean };
 
 export type ClubEvent = {
