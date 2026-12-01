@@ -82,17 +82,54 @@ export function EventRow({ event, image, imageAlt }: { event: ClubEvent; image: 
   );
 }
 
+// export function SponsorGrid({ sponsors }: { sponsors: Sponsor[] }) {
+//   return (
+//     <ul className="sponsors">
+//       {sponsors.map((s) => (
+//         <li key={s.name}>
+//           {s.logoSrc ? (
+//             <Image src={s.logoSrc} alt="" width={160} height={64} className="logo-image" />
+//           ) : showSamples ? (
+//             <span className="logo-slot" aria-hidden="true">Sample logo</span>
+//           ) : null}
+//           {s.websiteUrl ? <a href={s.websiteUrl} target="_blank" rel="noopener noreferrer">{s.name}</a> : <span>{s.name}</span>}
+//         </li>
+//       ))}
+//     </ul>
+//   );
+// }
+
 export function SponsorGrid({ sponsors }: { sponsors: Sponsor[] }) {
   return (
     <ul className="sponsors">
       {sponsors.map((s) => (
         <li key={s.name}>
-          {s.logoSrc ? (
-            <Image src={s.logoSrc} alt="" width={160} height={64} className="logo-image" />
-          ) : showSamples ? (
-            <span className="logo-slot" aria-hidden="true">Sample logo</span>
-          ) : null}
-          {s.websiteUrl ? <a href={s.websiteUrl} target="_blank" rel="noopener noreferrer">{s.name}</a> : <span>{s.name}</span>}
+          {s.logoSrc && (
+            s.websiteUrl ? (
+              <a
+                href={s.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit sponsor website`}
+              >
+                <Image
+                  src={s.logoSrc}
+                  alt=""
+                  width={160}
+                  height={64}
+                  className="logo-image"
+                />
+              </a>
+            ) : (
+              <Image
+                src={s.logoSrc}
+                alt=""
+                width={160}
+                height={64}
+                className="logo-image"
+              />
+            )
+          )}
         </li>
       ))}
     </ul>
