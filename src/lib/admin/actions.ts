@@ -99,6 +99,10 @@ export async function saveRecord(key: string, id: string | null, form: FormData)
   const { data, error } = await query.select("id").single();
   if (error || !data) {
     if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+    // The database still only allows the original event types.
+    if (error?.message.includes("events_category_check")) {
+      return { error: "The database needs an update before it accepts this type of event. Ask the person who set up the website to run supabase/004-more-event-types.sql in Supabase." };
+    }
     return { error: friendly(error?.code) };
   }
   if (replaced.length) await supabase.storage.from("media").remove(replaced);

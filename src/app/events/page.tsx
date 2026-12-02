@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import LinkButton from "@/components/LinkButton";
 import Filtered from "@/components/motion/Filtered";
 import { EventRow, PageHero } from "@/components/blocks";
-import { club, getPhotos, splitEvents } from "@/content";
+import { getPhotos, splitEvents } from "@/content";
+import { categoryArt, eventCategories } from "@/content/activities";
 import { eventStatus } from "@/lib/dates";
 
 export const revalidate = 3600;
@@ -14,11 +15,10 @@ export default async function Events() {
   const events = [...upcoming, ...past];
   const items = events.map((e) => {
     const photo = photos.find((p) => p.eventSlug === e.slug);
-    const art = e.category === "Creative" ? "/creative-art.svg" : club.heroImage;
     return {
       key: e.slug,
       tags: { when: eventStatus(e.startDate, e.endDate), type: e.category },
-      node: <EventRow event={e} image={photo?.src ?? art} imageAlt={photo?.alt ?? ""} />,
+      node: <EventRow event={e} image={photo?.src ?? categoryArt(e.category)} imageAlt={photo?.alt ?? ""} />,
     };
   });
   return (
@@ -41,7 +41,7 @@ export default async function Events() {
             <Filtered items={items} noun="events" className="event-rows"
               groups={[
                 { name: "when", label: "When", options: ["Upcoming", "Happening now", "Past"] },
-                { name: "type", label: "Type", options: ["Sports", "Creative"] },
+                { name: "type", label: "Type", options: [...eventCategories] },
               ]} />
           ) : <p className="lead">Events will appear here once they are announced.</p>}
         </div>

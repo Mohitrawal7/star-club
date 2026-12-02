@@ -13,6 +13,8 @@ Do the steps in this order. Dashboard menu names may differ slightly.
 
 5. In a new query, copy all of `supabase/003-committee-positions-photos.sql` and click **Run**. This adds committee positions and photos. It keeps existing names. Until it is run, the website still works, but saving a committee member shows a message asking for this step.
 
+6. In a new query, copy all of `supabase/004-more-event-types.sql` and click **Run**. This allows the event types Volunteer work, Festivals and Picnics & outings. Existing events do not change. Until it is run, saving an event with one of these types shows a message asking for this step.
+
 Never run anything in `supabase/tests/` on Supabase.
 
 ## 2. Block public sign-up

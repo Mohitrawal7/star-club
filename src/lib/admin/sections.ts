@@ -1,3 +1,5 @@
+import { eventCategories } from "@/content/activities";
+
 export type Field = {
   name: string;
   label: string;
@@ -44,13 +46,13 @@ export const sections: Record<string, Section> = {
   events: {
     table: "events", label: "Events", singular: "event", titleField: "title",
     order: { column: "start_date", ascending: false }, hasStatus: true, preview: true,
-    intro: "Matches, tournaments and creative activities.",
+    intro: "Matches, creative activities, volunteer work, festivals, picnics and outings.",
     publicPath: "/events",
     warnings: ["Add only confirmed dates, venues and results."],
     tips: ["Each published event gets its own page. The website marks it Upcoming, Happening now or Past from its dates.", "After saving an event, add its pictures under Photos and choose this event."],
     fields: [
       { name: "title", label: "Event name", type: "text", required: true, max: 160 },
-      { name: "category", label: "Type of event", type: "select", options: ["Sports", "Creative"], required: true },
+      { name: "category", label: "Type of event", type: "select", options: [...eventCategories], required: true },
       { name: "summary", label: "Short summary", type: "textarea", required: true, max: 400, help: "One or two sentences. Shown in the event list and at the top of the event page." },
       { name: "start_date", label: "Start date", type: "date", required: true, help: "Use the English (AD) calendar here." },
       { name: "end_date", label: "End date", type: "date", required: true, help: "For a one-day event, choose the same date as the start." },

@@ -16,8 +16,8 @@ export default function FocusAreas({ areas }: { areas: FocusArea[] }) {
   return (
     <section className="focus-section" aria-labelledby="focus-heading">
       <div className="container split-head" data-reveal="">
-        <h2 id="focus-heading" className="title-xl">What we’re focusing on</h2>
-        <p>Two priorities for our first year, for youth and the community in Gobaraiya.</p>
+        <h2 id="focus-heading" className="title-xl">Our activities</h2>
+        <p>For youth and the community in Gobaraiya.</p>
       </div>
       <ul className="focus">
         {areas.map((a, i) => (

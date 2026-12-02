@@ -4,7 +4,8 @@ import LinkButton from "@/components/LinkButton";
 import Lightbox from "@/components/motion/Lightbox";
 import SectionNav from "@/components/motion/SectionNav";
 import { ArrowLink, PageHero, SampleBadge, SponsorGrid, StatusMark, eventDates } from "@/components/blocks";
-import { club, getEvent, getEvents, getPhotos } from "@/content";
+import { getEvent, getEvents, getPhotos } from "@/content";
+import { categoryArt } from "@/content/activities";
 import { todayInNepal } from "@/lib/dates";
 
 export const revalidate = 3600;
@@ -20,7 +21,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
   if (!event) notFound();
 
   const photos = await getPhotos(event.slug);
-  const image = photos[0]?.src ?? (event.category === "Creative" ? "/creative-art.svg" : club.heroImage);
+  const image = photos[0]?.src ?? categoryArt(event.category);
   const today = todayInNepal();
   const open = event.registrationUrl && event.endDate >= today &&
     (!event.registrationDeadline || event.registrationDeadline >= today);

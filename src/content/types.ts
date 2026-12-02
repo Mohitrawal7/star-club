@@ -1,3 +1,5 @@
+import type { EventCategory } from "./activities";
+
 // Shapes mirror the planned Supabase tables, so pages will not change when the database arrives.
 export type Photo = { id: string; src: string; alt: string; eventSlug?: string; sample?: boolean };
 
@@ -8,7 +10,7 @@ export type Sponsor = { name: string; logoSrc?: string; websiteUrl?: string; sam
 export type ClubEvent = {
   slug: string;
   title: string;
-  category: "Sports" | "Creative";
+  category: EventCategory;
   summary: string;
   startDate: string; // YYYY-MM-DD
   endDate: string;
