@@ -1,4 +1,4 @@
-import type { ClubEvent, Notice, Photo, SiteSettings, SocialPost } from "./types";
+import type { ClubEvent, CommitteeMember, Notice, Photo, SiteSettings, SocialPost } from "./types";
 
 export const club = {
   name: "Star Club",
@@ -57,7 +57,7 @@ export const bundledPhotos: Photo[] = [
    Add real posts only: never write a caption or link that the club did not publish. */
 export const realSocialPosts: SocialPost[] = [];
 
-export const realCommittee: string[] = [];
+export const realCommittee: CommitteeMember[] = [];
 
 export const realSettings: SiteSettings = {
   address: club.location,

@@ -9,7 +9,7 @@ import { processImage } from "./image";
 import { sections } from "./sections";
 import { isUuid, validate } from "./validate";
 
-export type Result = { error?: string; ok?: string };
+export type Result = { error?: string; ok?: string; /** The event was saved but its sponsor list was not. */ partial?: boolean };
 const signedOut: Result = { error: "Your session has ended. Sign in again in a new tab, then retry." };
 
 export async function signIn(_: Result, form: FormData): Promise<Result> {
@@ -45,6 +45,8 @@ export async function changePassword(_: Result, form: FormData): Promise<Result>
 const friendly = (code?: string) =>
   code === "23505" ? "That name or web address is already used. Choose another."
   : code === "23514" ? "One of the values is not allowed. Check the fields and try again."
+  // The database does not have a newer column yet.
+  : code === "PGRST204" || code === "42703" ? "The database needs an update first. Ask the person who set up the website to run supabase/003-committee-positions-photos.sql in Supabase."
   : "The change could not be saved. Try again.";
 
 /** Publishing refreshes every public page, with no code change or new deployment. */
@@ -68,7 +70,9 @@ export async function saveRecord(key: string, id: string | null, form: FormData)
   if (imageField) {
     let current: string | null = null;
     if (id) {
-      const { data } = await supabase.from(section.table).select("*").eq("id", id).maybeSingle();
+      const { data, error } = await supabase.from(section.table).select("*").eq("id", id).maybeSingle();
+      // Without the saved row we cannot tell which picture is being kept or replaced.
+      if (error) return { error: friendly(error.code) };
       current = (data?.[imageField.name] as string | null) ?? null;
     }
     const file = form.get(imageField.name);
@@ -81,6 +85,9 @@ export async function saveRecord(key: string, id: string | null, form: FormData)
       uploaded.push(path);
       if (current) replaced.push(current);
       values[imageField.name] = path;
+    } else if (!imageField.required && form.get(`remove_${imageField.name}`) === "on") {
+      values[imageField.name] = null;
+      if (current) replaced.push(current);
     } else if (imageField.required && !current) {
       return { error: `${imageField.label}: choose an image.` };
     }
@@ -92,6 +99,10 @@ export async function saveRecord(key: string, id: string | null, form: FormData)
   const { data, error } = await query.select("id").single();
   if (error || !data) {
     if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+    // The database still only allows the original event types.
+    if (error?.message.includes("events_category_check")) {
+      return { error: "The database needs an update before it accepts this type of event. Ask the person who set up the website to run supabase/004-more-event-types.sql in Supabase." };
+    }
     return { error: friendly(error?.code) };
   }
   if (replaced.length) await supabase.storage.from("media").remove(replaced);
@@ -110,7 +121,7 @@ export async function saveRecord(key: string, id: string | null, form: FormData)
     }
     if (failed) {
       refreshSite();
-      return { id: String(data.id), error: "The event was saved, but its sponsor list was not. Open it and save again." };
+      return { id: String(data.id), partial: true, error: "The event was saved, but its sponsor list was not. Check the ticked sponsors and save again." };
     }
   }
 

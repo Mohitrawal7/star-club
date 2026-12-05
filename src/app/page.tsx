@@ -7,6 +7,7 @@ import Lightbox from "@/components/motion/Lightbox";
 import { ArrowLink, PageHero, SampleBadge, SponsorGrid, StatusMark, eventDates } from "@/components/blocks";
 import { ArrowRightOutlined } from "@/components/icons";
 import { club, getNotices, getPhotos, getSettings, getSocialPosts, splitEvents } from "@/content";
+import { activities, categoryArt } from "@/content/activities";
 import { eventStatus, formatDate } from "@/lib/dates";
 
 export const revalidate = 3600; // keeps upcoming/past correct as dates change
@@ -39,28 +40,30 @@ export default async function Home() {
   const heroPhoto = take(heroEvent?.slug) ?? allPhotos[0];
   if (heroPhoto) used.add(heroPhoto.id);
 
-  // Each focus panel follows the newest event in its category, so admin updates appear without code changes.
-  const newest = (category: "Sports" | "Creative") => events.find((e) => e.category === category);
-  const sports = newest("Sports");
-  const creative = newest("Creative");
-  const sportsPhoto = take(sports?.slug);
-  const creativePhoto = take(creative?.slug);
+  // Two panels, each following the newest matching event, so admin updates appear without code changes.
+  // Community covers every type except Sports: volunteer work, festivals, picnics and outings, creative activities.
+  const sportsEvent = events.find((e) => e.category === "Sports");
+  const communityEvent = events.find((e) => e.category !== "Sports");
+  const sportsPhoto = take(sportsEvent?.slug);
+  const communityPhoto = take(communityEvent?.slug);
   const areas: FocusArea[] = [
     {
       title: "Sports",
-      description: "Matches that bring players, teams and supporters together on the same ground.",
-      image: sportsPhoto?.src ?? "/hero-court.svg",
+      description: sportsEvent ? sportsEvent.summary : activities.Sports.about,
+      image: sportsPhoto?.src ?? activities.Sports.art,
       imageAlt: sportsPhoto?.alt ?? "",
-      href: sports ? `/events/${sports.slug}` : "/events",
-      linkLabel: sports ? `See the ${sports.title}` : "See events",
+      href: sportsEvent ? `/events/${sportsEvent.slug}` : "/events",
+      linkLabel: sportsEvent ? `See ${sportsEvent.title}` : "See events",
     },
     {
-      title: "Creative activities",
-      description: creative ? creative.summary : "Our second priority for the first year. No creative event has been announced yet.",
-      image: creativePhoto?.src ?? "/creative-art.svg",
-      imageAlt: creativePhoto?.alt ?? "",
-      href: creative ? `/events/${creative.slug}` : "/notices",
-      linkLabel: creative ? `See ${creative.title}` : "Watch for announcements",
+      title: "Community",
+      description: communityEvent
+        ? communityEvent.summary
+        : "Volunteer work, festivals, picnics and outings, and creative activities. Nothing has been announced yet.",
+      image: communityPhoto?.src ?? "/activity-art.svg",
+      imageAlt: communityPhoto?.alt ?? "",
+      href: communityEvent ? `/events/${communityEvent.slug}` : "/notices",
+      linkLabel: communityEvent ? `See ${communityEvent.title}` : "Watch for announcements",
     },
   ];
 
@@ -71,7 +74,7 @@ export default async function Home() {
 
   const paths = [
     { href: "/join", title: "Become a member", text: "Send an application for the working committee to review. Applying does not guarantee membership." },
-    { href: "/about", title: "Get to know the club", text: "Where we are, what we focus on and our registration status." },
+    { href: "/about", title: "Get to know the club", text: "Where we are, our activities and our registration status." },
     { href: "/contact", title: "Ask a question", text: "Find the club’s contact details and location." },
   ];
 
@@ -81,8 +84,8 @@ export default async function Home() {
         tall
         photo={heroPhoto ?? { src: club.heroImage, alt: club.heroImageAlt }}
         kicker={<span lang="ne">{club.nepaliName}</span>}
-        lines={["Sports and creativity", "in Gobaraiya"]}
-        lead="A club in Kanchanpur for youth and the community."
+        lines={["Youth and community", "in Gobaraiya"]}
+        lead="A club in Kanchanpur for sports, creative activities, volunteer work, festivals, picnics and outings."
         actions={<>
           <LinkButton href="/join" type="primary" size="large">Apply for membership</LinkButton>
           <LinkButton href="/events" size="large" ghost>View events</LinkButton>
@@ -103,8 +106,8 @@ export default async function Home() {
       {featured && (
         <section className="spotlight" aria-labelledby="spotlight-heading">
           <div className="spotlight-photo">
-            <Image src={featuredPhoto?.src ?? club.heroImage} alt={featuredPhoto?.alt ?? ""} fill sizes="100vw"
-              unoptimized={(featuredPhoto?.src ?? club.heroImage).endsWith(".svg")} className="drift" />
+            <Image src={featuredPhoto?.src ?? categoryArt(featured.category)} alt={featuredPhoto?.alt ?? ""} fill sizes="100vw"
+              unoptimized={(featuredPhoto?.src ?? categoryArt(featured.category)).endsWith(".svg")} className="drift" />
           </div>
           <div className="container">
             <div className="spotlight-panel" data-reveal="">

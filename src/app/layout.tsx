@@ -19,7 +19,7 @@ import { showSamples, siteLaunched, siteUrl } from "@/lib/flags";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${club.name} | Gobaraiya, Kanchanpur`, template: `%s | ${club.name}` },
-  description: "Official website of Star Club, Gobaraiya, Kanchanpur: sports and creative activities, events, photos and notices.",
+  description: "Official website of Star Club, Gobaraiya, Kanchanpur: sports, creative activities, volunteer work, festivals, picnics, photos and notices.",
   openGraph: { siteName: club.name, type: "website" },
   robots: siteLaunched ? undefined : { index: false, follow: false },
 };

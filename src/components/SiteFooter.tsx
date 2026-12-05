@@ -18,7 +18,7 @@ export default function SiteFooter({ settings }: { settings: SiteSettings }) {
         <div className="footer-brand">
           <p className="wordmark"><StarFilled aria-hidden="true" className="wordmark-star" /> STAR CLUB</p>
           <p lang="ne">{club.nepaliName}</p>
-          <p>A club in Gobaraiya, Kanchanpur, focusing on sports and creative activities for youth and the community.</p>
+          <p>A club in Gobaraiya, Kanchanpur, with sports, creative activities, volunteer work, festivals, picnics and outings for youth and the community.</p>
         </div>
         {columns.map((c) => (
           <nav key={c.title} aria-label={`Footer: ${c.title}`}>

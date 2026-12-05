@@ -7,11 +7,11 @@ import { publicClient } from "@/lib/supabase/public";
 import { club, events, bundledPhotos, realCommittee, realNotices, realSettings, realSocialPosts } from "./data";
 import { sampleCommittee, sampleNotices, sampleResults, sampleSettings, sampleSocialPosts } from "./samples";
 import { toEvent, toSettings } from "./map";
-import type { ClubEvent, Notice, Photo, SiteSettings, SocialPost } from "./types";
+import type { ClubEvent, CommitteeMember, Notice, Photo, SiteSettings, SocialPost } from "./types";
 
 export { club } from "./data";
 
-type Content = { events: ClubEvent[]; notices: Notice[]; photos: Photo[]; committee: string[]; settings: SiteSettings };
+type Content = { events: ClubEvent[]; notices: Notice[]; photos: Photo[]; committee: CommitteeMember[]; settings: SiteSettings };
 
 const localContent: Content = {
   events, notices: realNotices, photos: bundledPhotos, committee: realCommittee,
@@ -25,7 +25,8 @@ async function databaseContent(): Promise<Content> {
     db.from("events").select("*, event_sponsors(sort_order, sponsors(name, logo_path, website_url, status))").eq("status", "published"),
     db.from("notices").select("*").eq("status", "published"),
     db.from("photos").select("*").eq("status", "published").order("sort_order").order("created_at"),
-    db.from("committee_members").select("name").eq("status", "published").order("sort_order").order("name"),
+    // "*" (not a column list) keeps the whole website working before 003-committee-positions-photos.sql is run.
+    db.from("committee_members").select("*").eq("status", "published").order("sort_order").order("name"),
     db.from("site_settings").select("*").eq("id", 1).single(),
   ]);
   // Failing loudly keeps the last good cached page, instead of caching an empty one.
@@ -47,7 +48,11 @@ async function databaseContent(): Promise<Content> {
           eventSlug: p.event_id ? slugs.get(p.event_id) : undefined,
         }))
       : bundledPhotos.filter((p) => eventRows.some((e) => e.slug === p.eventSlug)),
-    committee: (co.data ?? []).map((c) => c.name),
+    committee: (co.data ?? []).map((c) => ({
+      name: c.name,
+      position: c.position_title?.trim() || undefined,
+      photo: c.photo_path?.trim() ? mediaUrl(c.photo_path.trim()) : undefined,
+    })),
     settings: toSettings(se.data!, club.location),
   };
 }
@@ -86,7 +91,7 @@ export async function getNotices() {
 
 export async function getCommittee() {
   const real = (await load()).committee;
-  return { names: real.length || !showSamples ? real : sampleCommittee, sample: !real.length && showSamples };
+  return { members: real.length || !showSamples ? real : sampleCommittee, sample: !real.length && showSamples };
 }
 
 export async function getSettings(): Promise<SiteSettings> {

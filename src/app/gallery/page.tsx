@@ -4,6 +4,7 @@ import Filtered from "@/components/motion/Filtered";
 import Lightbox from "@/components/motion/Lightbox";
 import { ArrowLink, PageHero } from "@/components/blocks";
 import { getEvents, getPhotos } from "@/content";
+import { eventCategories } from "@/content/activities";
 
 export const revalidate = 3600;
 export const metadata: Metadata = { title: "Gallery", description: "Photos from Star Club events." };
@@ -30,7 +31,7 @@ export default async function Gallery() {
         <div className="gallery-body">
           <div className="container">
             <Filtered noun="albums" className="albums"
-              groups={[{ name: "category", label: "Category", options: ["Sports", "Creative", "Other"] }]}
+              groups={[{ name: "category", label: "Category", options: [...eventCategories, "Other"] }]}
               items={groups.map((g) => ({
                 key: g.key,
                 tags: { category: g.category },

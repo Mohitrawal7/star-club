@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import MemberPhoto from "@/components/MemberPhoto";
 import { useState } from "react";
 
-export type AdminRow = { id: string; href: string; title: string; detail?: string; thumb?: string; status?: "published" | "draft" };
+export type AdminRow = { id: string; href: string; title: string; detail?: string; thumb?: string; person?: boolean; status?: "published" | "draft" };
 
 /** Search and status filtering over rows the server has already loaded. Read-only: editing stays on each item's page. */
 export default function AdminList({ rows, label }: { rows: AdminRow[]; label: string }) {
@@ -36,9 +37,9 @@ export default function AdminList({ rows, label }: { rows: AdminRow[]; label: st
         <ul className="admin-list">
           {visible.map((r) => (
             <li key={r.id}>
-              {/* Plain img: these are small previews of drafts, shown only to signed-in admins. */}
+              {/* Plain img for the others: small previews of drafts, shown only to signed-in admins. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {r.thumb && <img src={r.thumb} alt="" width={64} height={48} loading="lazy" />}
+              {r.person ? <MemberPhoto src={r.thumb?.startsWith("/images/") ? undefined : r.thumb} name={r.title} size={56} /> : r.thumb && <img src={r.thumb} alt="" width={64} height={48} loading="lazy" />}
               <span className="admin-list-text">
                 <Link href={r.href}>{r.title}</Link>
                 {r.detail && <small>{r.detail}</small>}
